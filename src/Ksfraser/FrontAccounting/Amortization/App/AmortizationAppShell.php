@@ -5,11 +5,13 @@ namespace Ksfraser\FrontAccounting\Amortization\App;
 
 use ksfraser\FrontAccounting\Common\App\AbstractAppShell;
 use ksfraser\FrontAccounting\Common\App\TabRegistration;
+use Ksfraser\FrontAccounting\Amortization\Controller\LoansTabController;
 
 /**
- * AmortizationAppShell — registers the amortization tabs:
- *   - loans      (summary / data entry list)
- *   - loan_entry (new loan form)
+ * AmortizationAppShell — registers the amortization CRUD tab.
+ *
+ * Single controller-backed tab (loans) with the summary table above and the
+ * entry form below (the ProductAttributes / CRM / HRM summary+entry pattern).
  *
  * PHP 7.3 compatible.
  *
@@ -28,26 +30,21 @@ class AmortizationAppShell extends AbstractAppShell
 
     protected function registerCoreTabs(): void
     {
-        $root = dirname(__DIR__, 5);
-
         $tabs = [
-            ['key' => 'loans',       'label' => '&Loans',        'page' => 'loans.php',       'security' => 'SA_AMORTIZATION_VIEW'],
-            ['key' => 'loan_entry',  'label' => '&New Loan',     'page' => 'loan_entry.php',  'security' => 'SA_AMORTIZATION_MANAGE'],
+            ['key' => 'loans', 'label' => '&Loans', 'controller' => LoansTabController::class,
+             'security' => 'SA_AMORTIZATION_VIEW'],
         ];
 
         $priority = 0;
         foreach ($tabs as $tab) {
-            $pageFile = isset($tab['page']) && $tab['page'] !== null
-                ? ($root . '/pages/' . $tab['page'])
-                : null;
             $this->registerTab(new TabRegistration(
                 $tab['key'],
                 $tab['label'],
                 $tab['security'],
-                null,                      // no controller class; page-script SRP
+                $tab['controller'],
                 $priority,
                 0,
-                $pageFile,
+                null,
                 null,
                 array()
             ));
