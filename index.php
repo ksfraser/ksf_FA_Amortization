@@ -1,0 +1,45 @@
+<?php
+/**
+ * ksf_FA_Amortization — single front controller for the amortization app.
+ *
+ * URL shape
+ * ---------
+ *   index.php                                default tab (loans)
+ *   index.php?view=loans                     read the loans tab
+ *   index.php?view=loan_entry                new-loan entry form
+ *   index.php?view=loans&page=3              tab + pager position
+ *
+ * Two-phase bootstrap per FA convention:
+ *   phase A (global scope) — compute security area, include session.inc,
+ *   add_access_extensions(), include ui.inc.
+ *   phase B — $frontController->run() boots the shell, renders the menu,
+ *   enforces access, and dispatches.
+ *
+ * @package ksf_FA_Amortization
+ * @since   1.0.0
+ *
+ * @BABOK Related: FR-AM-001 (app shell / front controller)
+ */
+
+chdir(__DIR__);
+
+if (file_exists(__DIR__ . '/bootstrap.php')) {
+    require_once __DIR__ . '/bootstrap.php';
+}
+
+$path_to_root = '../..';
+
+$frontController = new \Ksfraser\FrontAccounting\Amortization\App\AmortizationFrontController(
+    new \Ksfraser\FrontAccounting\Amortization\App\AmortizationAppShell(),
+    'SA_AMORTIZATION_VIEW',
+    $path_to_root
+);
+
+// Phase A (global scope).
+$page_security = $frontController->getSecurityArea();
+include_once($path_to_root . "/includes/session.inc");
+add_access_extensions();
+include_once($path_to_root . "/includes/ui.inc");
+
+// Phase B.
+$frontController->run();
