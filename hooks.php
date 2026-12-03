@@ -58,8 +58,9 @@ class hooks_ksf_FA_Amortization extends hooks
 
         if (!$check_only) {
             $updates = array(
-                '0_ksf_amortization_loans.sql'   => array('ksf_amortization_loans'),
-                '0_ksf_amortization_schedule.sql'=> array('ksf_amortization_schedule'),
+                '0_ksf_amortization_loans.sql'        => array('ksf_amortization_loans'),
+                '0_ksf_amortization_schedule.sql'     => array('ksf_amortization_schedule'),
+                '0_ksf_amortization_loan_events.sql'  => array('ksf_amortization_loan_events'),
             );
             $ok = $this->update_databases($company, $updates, false);
             return $ok;

@@ -7,6 +7,7 @@ use Ksfraser\FrontAccounting\Common\App\AbstractTabController;
 use Ksfraser\FrontAccounting\Amortization\Service\AmortizationManager;
 use Ksfraser\Amortization\Dto\LoanDto;
 use Ksfraser\Amortization\Dto\ScheduleEntryDto;
+use Ksfraser\HTML\HtmlHelper;
 
 /**
  * LoansTabController — CRUD tab for the loan register.
@@ -58,6 +59,9 @@ class LoansTabController extends AbstractTabController
                 'contracted_payment' => ['label' => 'Contracted Payment (optional)', 'showInTable' => false, 'showInForm' => true, 'type' => 'text'],
                 'regular_payment' => ['label' => 'Regular Payment','showInTable' => true, 'showInForm' => false],
                 'status'         => ['label' => 'Status',         'showInTable' => true,  'showInForm' => true,  'type' => 'text'],
+                'loan_liability_account'  => ['label' => 'GL Loan Liability Account',  'showInTable' => false, 'showInForm' => true, 'type' => 'text'],
+                'interest_expense_account'=> ['label' => 'GL Interest Expense Account','showInTable' => false, 'showInForm' => true, 'type' => 'text'],
+                'cash_bank_account'       => ['label' => 'GL Cash/Bank Account',       'showInTable' => false, 'showInForm' => true, 'type' => 'text'],
             ],
             'fk_ddls' => [
                 'borrower_type' => [
@@ -119,6 +123,9 @@ class LoansTabController extends AbstractTabController
             'contracted_payment'=> $loan->contractedPayment !== null ? (float)$loan->contractedPayment : '',
             'regular_payment'   => (float)$loan->regularPayment,
             'status'            => $loan->status,
+            'loan_liability_account'  => $loan->loanLiabilityAccount ?? '',
+            'interest_expense_account'  => $loan->interestExpenseAccount ?? '',
+            'cash_bank_account'         => $loan->cashBankAccount ?? '',
             '_schedule'         => $schedule,
         ];
     }
@@ -136,6 +143,9 @@ class LoansTabController extends AbstractTabController
             'termYears'        => (int)($data['term_years'] ?? 0),
             'paymentsPerYear'  => (int)($data['payments_per_year'] ?? 12),
             'contractedPayment'=> $contracted,
+            'loanLiabilityAccount'  => $data['loan_liability_account'] ?? null,
+            'interestExpenseAccount'  => $data['interest_expense_account'] ?? null,
+            'cashBankAccount'         => $data['cash_bank_account'] ?? null,
         ]);
     }
 
@@ -240,7 +250,183 @@ class LoansTabController extends AbstractTabController
         $this->renderSummaryTable();
         echo $this->renderEntryForm();
         echo $this->renderScheduleBelowForm();
+        echo $this->renderLoanEventsSection();
+        echo $this->renderRecurrentJournalSection();
 
         echo $this->renderEnd();
+    }
+
+    /**
+     * Route POST actions: save/delete (parent) plus loan events and recurrent
+     * journal entries.
+     *
+     * @return void
+     */
+    protected function handlePost(): void
+    {
+        parent::handlePost();
+
+        $post = $_POST;
+        $pk = (string) $this->context->getRecordId();
+
+        // Loan event actions arrive as <verb>_<loanId> submit buttons.
+        $eventVerbs = ['extra_payment', 'skip_payment', 'double_payment', 'lump_sum_payment'];
+        foreach ($eventVerbs as $verb) {
+            foreach ($post as $key => $value) {
+                if (strpos((string) $key, $verb . '_') === 0 && $value !== '') {
+                    $eventPk = substr((string) $key, strlen($verb) + 1);
+                    $eventDate = $post[$verb . '_date_' . $eventPk] ?? '';
+                    $eventAmount = (float)($post[$verb . '_amount_' . $eventPk] ?? 0.0);
+                    $eventNotes  = $post[$verb . '_notes_' . $eventPk] ?? '';
+                    try {
+                        switch ($verb) {
+                            case 'extra_payment':
+                                $this->manager->recordExtraPayment((int)$eventPk, $eventDate, $eventAmount, $eventNotes);
+                                break;
+                            case 'skip_payment':
+                                $this->manager->recordSkipPayment((int)$eventPk, $eventDate, $eventAmount, $eventNotes);
+                                break;
+                            case 'double_payment':
+                                $this->manager->recordDoublePayment((int)$eventPk, $eventDate, $eventNotes);
+                                break;
+                            case 'lump_sum_payment':
+                                $this->manager->recordLumpSumPayment((int)$eventPk, $eventDate, $eventAmount, $eventNotes);
+                                break;
+                        }
+                        display_notification(_('Loan event recorded and schedule recalculated.'));
+                    } catch (\Exception $e) {
+                        display_error($e->getMessage());
+                    }
+                    return;
+                }
+            }
+        }
+
+        // Recurrent journal actions.
+        if (isset($post['generate_journal_' . $pk]) && $post['generate_journal_' . $pk] !== '') {
+            try {
+                $template = $this->buildTemplate($pk);
+                $entries = $this->manager->generateJournalEntries((int)$pk, $template);
+                $_SESSION['AMORTIZATION_JOURNAL_ENTRIES_' . $pk] = $entries;
+                display_notification(sprintf(_('%d journal entries generated.'), count($entries)));
+            } catch (\Exception $e) {
+                display_error($e->getMessage());
+            }
+            return;
+        }
+        if (isset($post['post_journal_' . $pk]) && $post['post_journal_' . $pk] !== '') {
+            try {
+                $template = $this->buildTemplate($pk);
+                $count = $this->manager->postJournalEntries((int)$pk, $template);
+                display_notification(sprintf(_('%d journal entries posted to GL.'), $count));
+            } catch (\Exception $e) {
+                display_error($e->getMessage());
+            }
+            return;
+        }
+    }
+
+    /**
+     * Build a RecurrentJournalTemplateDto from the loaded loan's GL accounts.
+     *
+     * @param string $pk
+     * @return \Ksfraser\Amortization\Dto\RecurrentJournalTemplateDto
+     */
+    private function buildTemplate(string $pk): \Ksfraser\Amortization\Dto\RecurrentJournalTemplateDto
+    {
+        $record = $this->findRecord($pk);
+        return new \Ksfraser\Amortization\Dto\RecurrentJournalTemplateDto(array(
+            'loanId'                => (int)$pk,
+            'loanLiabilityAccount'  => $record['loan_liability_account'] ?? '',
+            'interestExpenseAccount'=> $record['interest_expense_account'] ?? '',
+            'cashBankAccount'       => $record['cash_bank_account'] ?? '',
+            'startDate'             => $record['start_date'] ?? '',
+            'status'                => 'active',
+        ));
+    }
+
+    /**
+     * Render the loan events section — record extra / skip / double / lump-sum
+     * payments for the current loan.
+     *
+     * @return string
+     */
+    protected function renderLoanEventsSection(): string
+    {
+        $pk = $this->context->getRecordId();
+        if ($pk === '') {
+            return '';
+        }
+
+        ob_start();
+        echo '<br>';
+        echo '<h3>' . _('Loan Events') . '</h3>';
+        echo '<p>' . _('Record an out-of-schedule payment. Future journal entries are voided and re-posted automatically.') . '</p>';
+
+        $verbs = [
+            'extra_payment'   => _('Extra Payment (principal)'),
+            'skip_payment'    => _('Skip / Defer Payment'),
+            'double_payment'  => _('Double Payment'),
+            'lump_sum_payment'=> _('Annual Lump-Sum Payment'),
+        ];
+
+        foreach ($verbs as $verb => $label) {
+            echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'] ?? '', ENT_QUOTES) . '">';
+            echo '<input type="hidden" name="' . $this->getPkField() . '" value="' . htmlspecialchars($pk, ENT_QUOTES) . '">';
+            echo '<table class="tablestyle2"><tr>';
+            echo '<td>' . $label . '</td>';
+            echo '<td>' . _('Date') . ': ' . HtmlHelper::input('text', $verb . '_date_' . $pk, date('Y-m-d'), array('size'=>12)) . '</td>';
+            echo '<td>' . _('Amount') . ': ' . HtmlHelper::input('text', $verb . '_amount_' . $pk, '', array('size'=>12)) . '</td>';
+            echo '<td>' . _('Notes') . ': ' . HtmlHelper::input('text', $verb . '_notes_' . $pk, '', array('size'=>20)) . '</td>';
+            echo '<td><input type="submit" class="inputsubmit" name="' . $verb . '_' . $pk . '" value="' . _('Record') . '" /></td>';
+            echo '</tr></table>';
+            echo '</form>';
+        }
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Render the recurrent journal entries section — generate and post.
+     *
+     * @return string
+     */
+    protected function renderRecurrentJournalSection(): string
+    {
+        $pk = $this->context->getRecordId();
+        if ($pk === '') {
+            return '';
+        }
+
+        $sessionKey = 'AMORTIZATION_JOURNAL_ENTRIES_' . $pk;
+        $entries = isset($_SESSION[$sessionKey]) ? $_SESSION[$sessionKey] : array();
+
+        ob_start();
+        echo '<br>';
+        echo '<h3>' . _('Recurrent Journal Entries') . '</h3>';
+        echo '<p>' . _('Generate and post the principal / interest split for each scheduled payment to the GL.') . '</p>';
+        echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'] ?? '', ENT_QUOTES) . '">';
+        echo '<input type="hidden" name="' . $this->getPkField() . '" value="' . htmlspecialchars($pk, ENT_QUOTES) . '">';
+        echo '<input type="submit" class="inputsubmit" name="generate_journal_' . $pk . '" value="' . _('Generate Entries') . '" />';
+        echo ' <input type="submit" class="inputsubmit" name="post_journal_' . $pk . '" value="' . _('Post to GL') . '" />';
+        echo '</form>';
+
+        if (!empty($entries)) {
+            echo '<h4>' . _('Generated Entries (preview)') . '</h4>';
+            start_table(TABLESTYLE2, "width='95%'");
+            echo '<tr><th>' . _('Date') . '</th><th>' . _('Reference') . '</th><th>' . _('Account') . '</th><th>' . _('Type') . '</th><th>' . _('Amount') . '</th></tr>';
+            foreach ($entries as $entry) {
+                foreach ($entry->lines as $line) {
+                    echo '<tr>';
+                    echo '<td>' . htmlspecialchars($entry->postingDate) . '</td>';
+                    echo '<td>' . htmlspecialchars($entry->reference) . '</td>';
+                    echo '<td>' . htmlspecialchars($line->account) . '</td>';
+                    echo '<td>' . htmlspecialchars($line->type) . '</td>';
+                    echo '<td>' . number_format($line->amount, 2) . '</td>';
+                    echo '</tr>';
+                }
+            }
+            end_table(0);
+        }
+        return (string) ob_get_clean();
     }
 }

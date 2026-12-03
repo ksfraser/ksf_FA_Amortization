@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Ksfraser\FrontAccounting\Amortization\Repository;
 
 use Ksfraser\Amortization\Dto\LoanDto;
+use Ksfraser\Amortization\Dto\LoanEventDto;
 use Ksfraser\Amortization\Dto\ScheduleEntryDto;
 use Ksfraser\Amortization\Exception\LoanNotFoundException;
 use Ksfraser\Amortization\Repository\LoanRepositoryInterface;
@@ -40,7 +41,8 @@ class FaLoanRepository implements LoanRepositoryInterface
         $sql = "INSERT INTO " . $this->table('ksf_amortization_loans') . "
             (borrower_name, borrower_type, start_date, interest_rate, principal,
              term_years, payments_per_year, number_of_payments, contracted_payment,
-             regular_payment, status, created_at)
+             regular_payment, status, loan_liability_account, interest_expense_account,
+             cash_bank_account, created_at)
             VALUES (
                 " . db_escape($loan->borrowerName) . ",
                 " . db_escape($loan->borrowerType) . ",
@@ -53,6 +55,9 @@ class FaLoanRepository implements LoanRepositoryInterface
                 " . ($loan->contractedPayment === null ? 'NULL' : (float)$loan->contractedPayment) . ",
                 " . (float)$loan->regularPayment . ",
                 " . db_escape($loan->status) . ",
+                " . db_escape($loan->loanLiabilityAccount) . ",
+                " . db_escape($loan->interestExpenseAccount) . ",
+                " . db_escape($loan->cashBankAccount) . ",
                 NOW()
             )";
         if (!db_query($sql, 'Could not insert amortization loan')) {
@@ -161,16 +166,85 @@ class FaLoanRepository implements LoanRepositoryInterface
         $out = array();
         while ($row = db_fetch_assoc($res)) {
             $out[] = new ScheduleEntryDto(array(
-                'paymentNumber'   => $row['payment_number'],
-                'paymentDate'     => $row['payment_date'],
+                'paymentNumber'  => $row['payment_number'],
+                'paymentDate'    => $row['payment_date'],
                 'beginningBalance'=> (float)$row['beginning_balance'],
-                'paymentAmount'   => (float)$row['payment_amount'],
+                'paymentAmount'  => (float)$row['payment_amount'],
                 'principalPayment'=> (float)$row['principal_payment'],
                 'interestPayment' => (float)$row['interest_payment'],
                 'endingBalance'   => (float)$row['ending_balance'],
+                'postedToGl'      => !empty($row['posted_to_gl']),
             ));
         }
         return $out;
+    }
+
+    public function insertLoanEvent(int $loanId, LoanEventDto $event): int
+    {
+        global $db;
+        $sql = "INSERT INTO " . $this->table('ksf_amortization_loan_events') . "
+            (loan_id, event_type, event_date, amount, notes)
+            VALUES (
+                " . (int)$loanId . ",
+                " . db_escape($event->eventType) . ",
+                '" . db_escape($event->eventDate) . "',
+                " . (float)$event->amount . ",
+                " . db_escape($event->notes) . "
+            )";
+        if (!db_query($sql, 'Could not insert loan event')) {
+            return 0;
+        }
+        return (int)db_insert_id($db, $this->table('ksf_amortization_loan_events'));
+    }
+
+    public function getLoanEvents(int $loanId): array
+    {
+        global $db;
+        $sql = "SELECT * FROM " . $this->table('ksf_amortization_loan_events')
+            . " WHERE loan_id = " . (int)$loanId
+            . " ORDER BY event_date, id";
+        $res = db_query($sql, 'Could not fetch loan events');
+        $out = array();
+        while ($row = db_fetch_assoc($res)) {
+            $out[] = array(
+                'id'        => (int)$row['id'],
+                'loan_id'   => (int)$row['loan_id'],
+                'event_type'=> $row['event_type'],
+                'event_date'=> $row['event_date'],
+                'amount'    => (float)$row['amount'],
+                'notes'     => $row['notes'] ?? '',
+            );
+        }
+        return $out;
+    }
+
+    public function replaceScheduleAfter(int $loanId, string $fromDate, array $newRows): void
+    {
+        global $db;
+        // Remove existing rows from fromDate onward.
+        db_query("DELETE FROM " . $this->table('ksf_amortization_schedule')
+            . " WHERE loan_id = " . (int)$loanId
+            . " AND payment_date >= '" . db_escape($fromDate) . "'",
+            'Could not delete future schedule rows');
+
+        // Insert the recalculated rows.
+        foreach ($newRows as $row) {
+            $sql = "INSERT INTO " . $this->table('ksf_amortization_schedule') . "
+                (loan_id, payment_number, payment_date, beginning_balance,
+                 payment_amount, principal_payment, interest_payment, ending_balance, posted_to_gl)
+                VALUES (
+                    " . (int)$loanId . ",
+                    " . (int)$row->paymentNumber . ",
+                    '" . db_escape($row->paymentDate) . "',
+                    " . (float)$row->beginningBalance . ",
+                    " . (float)$row->paymentAmount . ",
+                    " . (float)$row->principalPayment . ",
+                    " . (float)$row->interestPayment . ",
+                    " . (float)$row->endingBalance . ",
+                    " . ($row->postedToGl ? 1 : 0) . "
+                )";
+            db_query($sql, 'Could not insert recalculated schedule row');
+        }
     }
 
     private function rowToDto(array $row): LoanDto
@@ -190,6 +264,9 @@ class FaLoanRepository implements LoanRepositoryInterface
             'regularPayment'    => (float)($row['regular_payment'] ?? 0.0),
             'status'            => $row['status'] ?? 'active',
             'createdAt'         => $row['created_at'] ?? null,
+            'loanLiabilityAccount'  => $row['loan_liability_account'] ?? null,
+            'interestExpenseAccount'=> $row['interest_expense_account'] ?? null,
+            'cashBankAccount'       => $row['cash_bank_account'] ?? null,
         ));
     }
 }
