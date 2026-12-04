@@ -61,6 +61,8 @@ class hooks_ksf_FA_Amortization extends hooks
                 '0_ksf_amortization_loans.sql'        => array('ksf_amortization_loans'),
                 '0_ksf_amortization_schedule.sql'     => array('ksf_amortization_schedule'),
                 '0_ksf_amortization_loan_events.sql'  => array('ksf_amortization_loan_events'),
+                '0_ksf_amortization_gl_suffix_map.sql' => array('ksf_amortization_gl_suffix_map'),
+                '0_ksf_amortization_gl_sub_account.sql'=> array('ksf_amortization_gl_sub_account'),
             );
             $ok = $this->update_databases($company, $updates, false);
             return $ok;
@@ -100,9 +102,6 @@ class hooks_ksf_FA_Amortization extends hooks
         $base = $path_to_root . '/modules/' . $this->module_name . '/index.php';
         $app->add_rapp_function(
             3, _("Loans"), $base . '?view=loans', SA_AMORTIZATION_VIEW, MENU_GL
-        );
-        $app->add_rapp_function(
-            3, _("New Loan"), $base . '?view=loan_entry', SA_AMORTIZATION_MANAGE, MENU_GL
         );
     }
 

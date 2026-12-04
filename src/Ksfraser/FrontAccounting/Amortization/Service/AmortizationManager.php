@@ -32,6 +32,7 @@ use Ksfraser\FrontAccounting\Amortization\Repository\FaLoanRepository;
  * @BABOK Related: FR-AM-003 (recurrent GL journal entries)
  * @BABOK Related: FR-AM-004 (void and re-post on schedule change)
  * @BABOK Related: FR-AM-005 (loan events: extra / skip / double / lump sum)
+ * @BABOK Related: FR-AM-009 (calculated sub-account GL codes)
  */
 class AmortizationManager
 {
@@ -41,6 +42,8 @@ class AmortizationManager
     private $journalService;
     /** @var GlPoster */
     private $glPoster;
+    /** @var FaGlSubAccountService */
+    private $subAccountService;
 
     /**
      * @param string $tablePrefix company table prefix (TB_PREF)
@@ -52,18 +55,58 @@ class AmortizationManager
         $calculator = new \Ksfraser\Amortization\Calculator\ScheduleCalculator();
         $this->glPoster = new GlPoster($glAccounts);
         $this->journalService = new RecurrentJournalService($loanRepo, $this->glPoster);
+        $this->subAccountService = new FaGlSubAccountService($tablePrefix);
         $this->service = new AmortizationService($loanRepo, $calculator, $this->glPoster, $this->journalService);
     }
 
     /**
-     * Register a new loan, calculate its schedule, post GL entries.
+     * Register a new loan, calculate its schedule, post GL entries,
+     * and calculate sub-account GL codes for each role.
      *
      * @param array $input loan input data
      * @return int new loan id
      */
     public function originateLoan(array $input): int
     {
-        return $this->service->originateLoan($input);
+        $accountType = $input['registeredAccountType'] ?? 'other';
+
+        // Calculate sub-account codes for each GL role before persisting.
+        $subAccounts = [];
+        foreach (['liability' => 'mainGlLiability', 'interest' => 'mainGlInterest', 'cash' => 'mainGlCash'] as $role => $inputKey) {
+            $mainGl = $input[$inputKey] ?? null;
+            if ($mainGl !== null && $mainGl !== '') {
+                $subAccount = $this->subAccountService->calculate($mainGl, $accountType);
+                $input['subAccount' . ucfirst($role)] = $subAccount->fullCode;
+                $subAccounts[$role] = $subAccount;
+            }
+        }
+
+        $loanId = $this->service->originateLoan($input);
+
+        return $loanId;
+    }
+
+    /**
+     * Calculate (peek) the sub-account code for a main GL + account type
+     * without persisting the instance counter.
+     *
+     * @param string $mainGl
+     * @param string $accountType
+     * @return \Ksfraser\Amortization\Dto\GlSubAccountDto
+     */
+    public function calculateSubAccount(string $mainGl, string $accountType): \Ksfraser\Amortization\Dto\GlSubAccountDto
+    {
+        return $this->subAccountService->peek($mainGl, $accountType);
+    }
+
+    /**
+     * List all active suffix map entries, ordered by cradle-to-grave sort order.
+     *
+     * @return \Ksfraser\Amortization\Dto\GlSuffixMapDto[]
+     */
+    public function listSuffixMap(): array
+    {
+        return $this->subAccountService->listSuffixMap();
     }
 
     /**

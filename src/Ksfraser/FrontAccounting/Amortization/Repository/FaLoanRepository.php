@@ -39,13 +39,16 @@ class FaLoanRepository implements LoanRepositoryInterface
     {
         global $db;
         $sql = "INSERT INTO " . $this->table('ksf_amortization_loans') . "
-            (borrower_name, borrower_type, start_date, interest_rate, principal,
-             term_years, payments_per_year, number_of_payments, contracted_payment,
-             regular_payment, status, loan_liability_account, interest_expense_account,
-             cash_bank_account, created_at)
+            (borrower_name, borrower_type, registered_account_type, start_date,
+             interest_rate, principal, term_years, payments_per_year,
+             number_of_payments, contracted_payment, regular_payment, status,
+             main_gl_liability, main_gl_interest, main_gl_cash,
+             sub_account_liability, sub_account_interest, sub_account_cash,
+             created_at)
             VALUES (
                 " . db_escape($loan->borrowerName) . ",
                 " . db_escape($loan->borrowerType) . ",
+                " . db_escape($loan->registeredAccountType) . ",
                 '" . db_escape($loan->startDate) . "',
                 " . (float)$loan->interestRate . ",
                 " . (float)$loan->principal . ",
@@ -55,9 +58,12 @@ class FaLoanRepository implements LoanRepositoryInterface
                 " . ($loan->contractedPayment === null ? 'NULL' : (float)$loan->contractedPayment) . ",
                 " . (float)$loan->regularPayment . ",
                 " . db_escape($loan->status) . ",
-                " . db_escape($loan->loanLiabilityAccount) . ",
-                " . db_escape($loan->interestExpenseAccount) . ",
-                " . db_escape($loan->cashBankAccount) . ",
+                " . db_escape($loan->mainGlLiability) . ",
+                " . db_escape($loan->mainGlInterest) . ",
+                " . db_escape($loan->mainGlCash) . ",
+                " . db_escape($loan->subAccountLiability) . ",
+                " . db_escape($loan->subAccountInterest) . ",
+                " . db_escape($loan->subAccountCash) . ",
                 NOW()
             )";
         if (!db_query($sql, 'Could not insert amortization loan')) {
@@ -88,6 +94,7 @@ class FaLoanRepository implements LoanRepositoryInterface
         $sql = "UPDATE " . $this->table('ksf_amortization_loans') . " SET
             borrower_name   = " . db_escape($loan->borrowerName) . ",
             borrower_type   = " . db_escape($loan->borrowerType) . ",
+            registered_account_type = " . db_escape($loan->registeredAccountType) . ",
             start_date      = '" . db_escape($loan->startDate) . "',
             interest_rate   = " . (float)$loan->interestRate . ",
             principal       = " . (float)$loan->principal . ",
@@ -97,6 +104,12 @@ class FaLoanRepository implements LoanRepositoryInterface
             contracted_payment = " . ($loan->contractedPayment === null ? 'NULL' : (float)$loan->contractedPayment) . ",
             regular_payment  = " . (float)$loan->regularPayment . ",
             status          = " . db_escape($loan->status) . ",
+            main_gl_liability   = " . db_escape($loan->mainGlLiability) . ",
+            main_gl_interest    = " . db_escape($loan->mainGlInterest) . ",
+            main_gl_cash        = " . db_escape($loan->mainGlCash) . ",
+            sub_account_liability = " . db_escape($loan->subAccountLiability) . ",
+            sub_account_interest  = " . db_escape($loan->subAccountInterest) . ",
+            sub_account_cash      = " . db_escape($loan->subAccountCash) . ",
             updated_at      = NOW()
             WHERE id = " . (int)$loan->id;
         db_query($sql, 'Could not update amortization loan');
@@ -253,6 +266,7 @@ class FaLoanRepository implements LoanRepositoryInterface
             'id'                => (int)($row['id'] ?? 0),
             'borrowerName'      => $row['borrower_name'] ?? '',
             'borrowerType'      => $row['borrower_type'] ?? 'other',
+            'registeredAccountType' => $row['registered_account_type'] ?? 'other',
             'startDate'         => $row['start_date'] ?? '',
             'interestRate'      => (float)($row['interest_rate'] ?? 0.0),
             'principal'         => (float)($row['principal'] ?? 0.0),
@@ -264,9 +278,12 @@ class FaLoanRepository implements LoanRepositoryInterface
             'regularPayment'    => (float)($row['regular_payment'] ?? 0.0),
             'status'            => $row['status'] ?? 'active',
             'createdAt'         => $row['created_at'] ?? null,
-            'loanLiabilityAccount'  => $row['loan_liability_account'] ?? null,
-            'interestExpenseAccount'=> $row['interest_expense_account'] ?? null,
-            'cashBankAccount'       => $row['cash_bank_account'] ?? null,
+            'mainGlLiability'   => $row['main_gl_liability'] ?? null,
+            'mainGlInterest'    => $row['main_gl_interest'] ?? null,
+            'mainGlCash'        => $row['main_gl_cash'] ?? null,
+            'subAccountLiability' => $row['sub_account_liability'] ?? null,
+            'subAccountInterest'  => $row['sub_account_interest'] ?? null,
+            'subAccountCash'      => $row['sub_account_cash'] ?? null,
         ));
     }
 }
