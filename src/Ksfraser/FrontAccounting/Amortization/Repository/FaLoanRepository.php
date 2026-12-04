@@ -19,6 +19,8 @@ use Ksfraser\Amortization\Repository\LoanRepositoryInterface;
  * PHP 7.3 compatible.
  *
  * @since 1.0.0
+ *
+ * @BABOK Related: FR-AM-001-001 (loan register persistence via FA db_* API)
  */
 class FaLoanRepository implements LoanRepositoryInterface
 {

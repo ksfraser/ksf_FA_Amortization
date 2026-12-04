@@ -7,6 +7,9 @@ use ksfraser\FrontAccounting\Common\App\AbstractFrontController;
 
 class AmortizationFrontController extends AbstractFrontController
 {
+    /**
+     * @BABOK Related: FR-AM-001 (app shell / front controller)
+     */
     public function __construct(
         AmortizationAppShell $appShell,
         string $fallbackSecurityArea,
