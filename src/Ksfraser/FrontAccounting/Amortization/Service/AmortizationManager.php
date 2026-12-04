@@ -229,6 +229,104 @@ class AmortizationManager
     {
         $this->glPoster->setAccounts($accounts);
     }
+
+    /**
+     * Recalculate sub-account GL codes for a loan after its person code has
+     * changed (e.g., household remap).
+     *
+     * Uses the void-and-repost pattern: future unposted journal entries are
+     * reversed and regenerated under the new sub-account codes.
+     *
+     * @param int $loanId
+     * @return array ['loan' => LoanDto, 'subAccounts' => GlSubAccountDto[]]
+     * @throws \Ksfraser\Amortization\Exception\LoanNotFoundException
+     * @throws \RuntimeException
+     */
+    public function recalculateSubAccountsForLoan(int $loanId): array
+    {
+        $result = $this->getLoanWithSchedule($loanId);
+        $loan = $result['loan'];
+        $schedule = $result['schedule'];
+
+        $accountType = $loan->registeredAccountType;
+        $personCode = $loan->personCode;
+
+        $subAccounts = [];
+        foreach (['liability' => 'mainGlLiability', 'interest' => 'mainGlInterest', 'cash' => 'mainGlCash'] as $role => $field) {
+            $mainGl = $loan->{$field} ?? null;
+            if ($mainGl === null || $mainGl === '') {
+                continue;
+            }
+            // Recalculate (allocate a fresh instance) under the new person code.
+            $subAccount = $this->subAccountService->calculate($mainGl, $personCode, $accountType);
+            $subAccounts[$role] = $subAccount;
+
+            // Update the loan record with the new sub-account codes.
+            $loan->{$field . 'Sub'} = $subAccount->fullCode;
+        }
+
+        // Persist updated sub-account codes on the loan.
+        $this->service->getLoanRepository()->update($loan);
+
+        // Void-and-repost future journal entries under the new sub-account codes.
+        $template = new \Ksfraser\Amortization\Dto\RecurrentJournalTemplateDto([
+            'loanId'                => $loanId,
+            'loanLiabilityAccount'  => $loan->subAccountLiability ?? '',
+            'interestExpenseAccount'=> $loan->subAccountInterest ?? '',
+            'cashBankAccount'       => $loan->subAccountCash ?? '',
+            'startDate'             => $loan->startDate,
+            'status'                => 'active',
+        ]);
+
+        $posted = 0;
+        if ($loan->personId !== null) {
+            // Find the date of the first unposted schedule row to void from.
+            $futureRows = array_filter($schedule, function ($row) {
+                return !$row->postedToGl;
+            });
+            if (!empty($futureRows)) {
+                usort($futureRows, function ($a, $b) {
+                    return $a->paymentDate <=> $b->paymentDate;
+                });
+                $fromDate = $futureRows[0]->paymentDate;
+                $posted = $this->journalService->voidAndRepostFuture($loanId, $template, $fromDate);
+            }
+        }
+
+        return [
+            'loan'        => $loan,
+            'subAccounts' => $subAccounts,
+            'reposted'    => $posted,
+        ];
+    }
+
+    /**
+     * Remap person codes for a household based on age (oldest = 1, youngest = N).
+     *
+     * Updates all persons in the household, then updates all loans referencing
+     * those persons with the new person code. Callers should then recalculate
+     * sub-account codes and void-and-repost journal entries for affected loans.
+     *
+     * @param string $householdId
+     * @return array mapping person_id -> new person_code
+     * @throws \RuntimeException
+     */
+    public function remapHouseholdPersonCodes(string $householdId): array
+    {
+        $mapping = $this->subAccountService->recalculatePersonCodes($householdId);
+
+        // Update all loans that reference remapped persons.
+        global $db;
+        foreach ($mapping as $personId => $newCode) {
+            $loans = $this->service->getLoanRepository()->findLoansByPersonId((int)$personId);
+            foreach ($loans as $loan) {
+                $loan->personCode = $newCode;
+                $this->service->getLoanRepository()->update($loan);
+            }
+        }
+
+        return $mapping;
+    }
 }
 
 /**

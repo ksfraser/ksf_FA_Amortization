@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS `0_ksf_amortization_loans` (
     `borrower_name`          VARCHAR(255) NOT NULL DEFAULT '',
     `borrower_type`          VARCHAR(32)   NOT NULL DEFAULT 'other',
     `registered_account_type` VARCHAR(16)  NOT NULL DEFAULT 'other',
+    `person_id`              INT(11) DEFAULT NULL COMMENT 'FK to household person (age-ordered)',
+    `person_code`            VARCHAR(32)   NOT NULL DEFAULT '' COMMENT 'Denormalized person code (1=oldest...N=youngest)',
     `start_date`             DATE          NOT NULL,
     `interest_rate`          DECIMAL(5,2)  NOT NULL DEFAULT 0.00,
     `principal`              DECIMAL(15,2) NOT NULL DEFAULT 0.00,
@@ -28,5 +30,6 @@ CREATE TABLE IF NOT EXISTS `0_ksf_amortization_loans` (
     PRIMARY KEY (`id`),
     KEY `status` (`status`),
     KEY `borrower_name` (`borrower_name`),
-    KEY `registered_account_type` (`registered_account_type`)
+    KEY `registered_account_type` (`registered_account_type`),
+    KEY `person_code` (`person_code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

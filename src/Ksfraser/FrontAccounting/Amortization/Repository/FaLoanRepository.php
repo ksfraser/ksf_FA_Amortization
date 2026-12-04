@@ -39,7 +39,7 @@ class FaLoanRepository implements LoanRepositoryInterface
     {
         global $db;
         $sql = "INSERT INTO " . $this->table('ksf_amortization_loans') . "
-            (borrower_name, borrower_type, registered_account_type, start_date,
+            (borrower_name, borrower_type, registered_account_type, person_id, person_code, start_date,
              interest_rate, principal, term_years, payments_per_year,
              number_of_payments, contracted_payment, regular_payment, status,
              main_gl_liability, main_gl_interest, main_gl_cash,
@@ -49,6 +49,8 @@ class FaLoanRepository implements LoanRepositoryInterface
                 " . db_escape($loan->borrowerName) . ",
                 " . db_escape($loan->borrowerType) . ",
                 " . db_escape($loan->registeredAccountType) . ",
+                " . ($loan->personId === null ? 'NULL' : (int)$loan->personId) . ",
+                " . db_escape($loan->personCode) . ",
                 '" . db_escape($loan->startDate) . "',
                 " . (float)$loan->interestRate . ",
                 " . (float)$loan->principal . ",
@@ -95,6 +97,8 @@ class FaLoanRepository implements LoanRepositoryInterface
             borrower_name   = " . db_escape($loan->borrowerName) . ",
             borrower_type   = " . db_escape($loan->borrowerType) . ",
             registered_account_type = " . db_escape($loan->registeredAccountType) . ",
+            person_id           = " . ($loan->personId === null ? 'NULL' : (int)$loan->personId) . ",
+            person_code           = " . db_escape($loan->personCode) . ",
             start_date      = '" . db_escape($loan->startDate) . "',
             interest_rate   = " . (float)$loan->interestRate . ",
             principal       = " . (float)$loan->principal . ",
@@ -231,6 +235,42 @@ class FaLoanRepository implements LoanRepositoryInterface
         return $out;
     }
 
+    /**
+     * Get all loans for a given person.
+     *
+     * @param int $personId
+     * @return LoanDto[]
+     */
+    public function findLoansByPersonId(int $personId): array
+    {
+        global $db;
+        $sql = "SELECT * FROM " . $this->table('ksf_amortization_loans')
+            . " WHERE person_id = " . (int)$personId
+            . " ORDER BY id";
+        $res = db_query($sql, 'Could not fetch loans by person');
+        $out = array();
+        while ($row = db_fetch_assoc($res)) {
+            $out[] = $this->rowToDto($row);
+        }
+        return $out;
+    }
+
+    /**
+     * Update the person code on a loan.
+     *
+     * @param int $loanId
+     * @param string $personCode
+     * @return void
+     */
+    public function updatePersonCode(int $loanId, string $personCode): void
+    {
+        global $db;
+        db_query("UPDATE " . $this->table('ksf_amortization_loans') . "
+            SET person_code = " . db_escape($personCode) . ",
+                updated_at = NOW()
+            WHERE id = " . (int)$loanId, 'Could not update person code');
+    }
+
     public function replaceScheduleAfter(int $loanId, string $fromDate, array $newRows): void
     {
         global $db;
@@ -267,6 +307,8 @@ class FaLoanRepository implements LoanRepositoryInterface
             'borrowerName'      => $row['borrower_name'] ?? '',
             'borrowerType'      => $row['borrower_type'] ?? 'other',
             'registeredAccountType' => $row['registered_account_type'] ?? 'other',
+            'personId'          => isset($row['person_id']) && $row['person_id'] !== '' ? (int)$row['person_id'] : null,
+            'personCode'        => $row['person_code'] ?? '',
             'startDate'         => $row['start_date'] ?? '',
             'interestRate'      => (float)($row['interest_rate'] ?? 0.0),
             'principal'         => (float)($row['principal'] ?? 0.0),
