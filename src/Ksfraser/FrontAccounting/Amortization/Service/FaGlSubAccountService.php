@@ -17,10 +17,10 @@ use Ksfraser\Amortization\Service\GlSubAccountInterface;
  * The alpha-vs-numeric suffix choice is driven by the FA system preference
  * 'ksf_amortization_allow_alpha' (get_pref/set_pref).
  *
- * Person codes are ordered oldest-to-youngest within a household. When a
- * household changes (blended family, new member, etc.), person codes can be
- * remapped via recalculatePersonCodes(), which also recalculates all affected
- * sub-account codes.
+ * Person codes are ordered oldest-to-youngest within a household. Codes are
+ * assigned once when a household is created; new members added later receive
+ * the next code(s) in age order among themselves. Existing person codes are
+ * never renumbered.
  *
  * @since 1.0.0
  * @BABOK Related: FR-AM-009 (calculated sub-account GL codes)
@@ -274,76 +274,5 @@ class FaGlSubAccountService implements GlSubAccountInterface
         $res = db_query($sql, 'Could not check GL sub-account existence');
         $row = db_fetch_assoc($res);
         return (int)($row['cnt'] ?? 0) > 0;
-    }
-
-    /**
-     * Recalculate person codes for a household based on age (oldest = 1, youngest = N).
-     *
-     * Re-orders all persons in the household by birth_date ascending and assigns
-     * person_code 1 to the oldest, 2 to the next, etc. Then updates all loans
-     * referencing those persons with the new person code.
-     *
-     * Callers should then recalculate sub-account codes for affected loans
-     * (via recalculateSubAccountsForLoan()) and void-and-repost future journal
-     * entries.
-     *
-     * @param string $householdId
-     * @return array mapping old person_id -> new person_code
-     * @throws \RuntimeException
-     */
-    public function recalculatePersonCodes(string $householdId): array
-    {
-        global $db;
-
-        // Fetch all active persons in the household, ordered by birth_date ASC (oldest first).
-        $sql = "SELECT * FROM " . $this->table('ksf_amortization_persons')
-            . " WHERE household_id = " . db_escape($householdId)
-            . " AND is_active = 1 ORDER BY birth_date ASC, id ASC";
-        $res = db_query($sql, 'Could not fetch household persons');
-        $persons = [];
-        while ($row = db_fetch_assoc($res)) {
-            $persons[] = [
-                'id'          => (int)$row['id'],
-                'person_code' => (int)$row['person_code'],
-                'birth_date'  => $row['birth_date'],
-            ];
-        }
-
-        if (empty($persons)) {
-            return [];
-        }
-
-        $mapping = [];
-        $newCode = 1;
-        foreach ($persons as $person) {
-            $oldCode = $person['person_code'];
-            if ($oldCode !== $newCode) {
-                db_query("UPDATE " . $this->table('ksf_amortization_persons') . "
-                    SET person_code = " . (int)$newCode . ",
-                        updated_at = NOW()
-                    WHERE id = " . (int)$person['id'],
-                    'Could not update person code');
-            }
-            $mapping[$person['id']] = (string)$newCode;
-            $newCode++;
-        }
-
-        return $mapping;
-    }
-
-    /**
-     * Get the person code for a person ID.
-     *
-     * @param int $personId
-     * @return string|null person code or null if not found
-     */
-    public function getPersonCode(int $personId): ?string
-    {
-        global $db;
-        $sql = "SELECT person_code FROM " . $this->table('ksf_amortization_persons')
-            . " WHERE id = " . (int)$personId . " LIMIT 1";
-        $res = db_query($sql, 'Could not fetch person code');
-        $row = db_fetch_assoc($res);
-        return $row ? (string)$row['person_code'] : null;
     }
 }
