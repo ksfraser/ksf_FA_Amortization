@@ -5,6 +5,7 @@ namespace Ksfraser\FrontAccounting\Amortization\App;
 
 use ksfraser\FrontAccounting\Common\App\AbstractAppShell;
 use ksfraser\FrontAccounting\Common\App\TabRegistration;
+use Ksfraser\FrontAccounting\Amortization\Controller\BankAccountTabController;
 use Ksfraser\FrontAccounting\Amortization\Controller\LoansTabController;
 use Ksfraser\FrontAccounting\Amortization\Controller\SuffixMapTabController;
 
@@ -35,6 +36,8 @@ class AmortizationAppShell extends AbstractAppShell
             ['key' => 'loans', 'label' => '&Loans', 'controller' => LoansTabController::class,
              'security' => 'SA_AMORTIZATION_VIEW'],
             ['key' => 'suffix_map', 'label' => '&Suffix Map', 'controller' => SuffixMapTabController::class,
+             'security' => 'SA_AMORTIZATION_ADMIN'],
+            ['key' => 'bank_accounts', 'label' => '&Bank Accounts', 'controller' => BankAccountTabController::class,
              'security' => 'SA_AMORTIZATION_ADMIN'],
         ];
 

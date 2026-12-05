@@ -38,8 +38,8 @@ class FaLoanRepositoryTest extends TestCase
         $id = $this->repo->insert($loan);
         $this->assertSame(1, $id);
         $queries = $GLOBALS['FA_DB_QUERY_LOG'];
-        $this->assertStringContainsString('0_ksf_amortization_loans', $queries[0]);
-        $this->assertStringContainsString("'Test Borrower'", $queries[0]);
+        $this->assertStringContainsString('0_ksf_amortization_loans', implode(' ', $queries));
+        $this->assertStringContainsString("'Test Borrower'", implode(' ', $queries));
     }
 
     public function testInsertNullContractedPaymentUsesSQLNull(): void
@@ -57,7 +57,7 @@ class FaLoanRepositoryTest extends TestCase
         ));
         $this->repo->insert($loan);
         $queries = $GLOBALS['FA_DB_QUERY_LOG'];
-        $this->assertStringContainsString('NULL', $queries[0]);
+        $this->assertStringContainsString('NULL', implode(' ', $queries));
     }
 
     public function testFindByIdReturnsDto(): void

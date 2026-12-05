@@ -37,6 +37,8 @@ class hooks_ksf_FA_Amortization extends hooks
      * Define security areas and sections.
      *
      * @return array [$security_areas, $security_sections]
+     *
+     * @BABOK Related: FR-AM-010-001 (security areas)
      */
     function install_access() {
         $security_sections[SS_ksf_FA_Amortization] = _("Amortization");
@@ -54,6 +56,8 @@ class hooks_ksf_FA_Amortization extends hooks
      * @param int    $company
      * @param bool   $check_only
      * @return bool
+     *
+     * @BABOK Related: FR-AM-001 (loan register schema)
      */
     function activate_extension($company, $check_only = true) {
         $this->ensure_composer_dependencies();
@@ -66,6 +70,7 @@ class hooks_ksf_FA_Amortization extends hooks
                 '0_ksf_amortization_loan_rates.sql'   => array('ksf_amortization_loan_rates'),
                 '0_ksf_amortization_gl_suffix_map.sql' => array('ksf_amortization_gl_suffix_map'),
                 '0_ksf_amortization_gl_sub_account.sql'=> array('ksf_amortization_gl_sub_account'),
+                '0_ksf_amortization_bank_accounts.sql'=> array('ksf_amortization_bank_accounts'),
             );
             $ok = $this->update_databases($company, $updates, false);
             return $ok;
@@ -96,6 +101,8 @@ class hooks_ksf_FA_Amortization extends hooks
 
     /**
      * Register the amortization application tab under the GL menu.
+     *
+     * @BABOK Related: FR-AM-001 (app shell menu)
      */
     function install_options($app) {
         global $path_to_root;
@@ -122,6 +129,9 @@ class hooks_ksf_FA_Amortization extends hooks
     }
 
     public function getModuleConstants(&$data, $opts = null) {
+        /**
+         * @BABOK Related: FR-AM-001 (module constants discovery)
+         */
         $data['constants'] = array(
             'AMORTIZATION_MODULE_NAME' => $this->module_name,
             'SA_AMORTIZATION_VIEW' => SA_AMORTIZATION_VIEW,
@@ -133,6 +143,9 @@ class hooks_ksf_FA_Amortization extends hooks
     }
 
     public function getModuleCapabilities(&$data, $opts = null) {
+        /**
+         * @BABOK Related: FR-AM-001 (module capabilities discovery)
+         */
         $data['capabilities'] = array(
             'loan_create' => array('description' => 'Create loans', 'methods' => ['CREATE_LOAN', 'LOAN_CREATED']),
             'loan_search' => array('description' => 'Search loans', 'methods' => ['SEARCH_LOAN', 'LOAN_FOUND']),
@@ -147,6 +160,9 @@ class hooks_ksf_FA_Amortization extends hooks
     }
 
     public function hasCapability(&$data, $opts = null) {
+        /**
+         * @BABOK Related: FR-AM-001 (capability discovery)
+         */
         $cap = is_array($opts) ? ($opts['capability'] ?? null) : null;
         if ($cap === null && isset($data['capability'])) {
             $cap = $data['capability'];
@@ -157,6 +173,9 @@ class hooks_ksf_FA_Amortization extends hooks
     }
 
     public function respondToCapabilityRequest(&$data, $opts = null) {
+        /**
+         * @BABOK Related: FR-AM-001 (capability discovery response)
+         */
         $cap = is_array($opts) ? ($opts['capability'] ?? null) : (isset($data['capability']) ? $data['capability'] : null);
         if ($cap === null || !$this->hasCapability($data, array('capability' => $cap))) {
             $data['supported'] = false;
@@ -242,7 +261,7 @@ class hooks_ksf_FA_Amortization extends hooks
      * @param array|null $opts
      * @return void
      *
-     * @BABOK Related: FR-AM-009-002 (calculate sub-account code)
+     * @BABOK Related: FR-AM-009-002 (peek sub-account code)
      */
     public function GLSUBACCOUNT_PEEK(&$data, $opts = null) {
         $autoload = __DIR__ . '/vendor/autoload.php';
@@ -307,5 +326,124 @@ class hooks_ksf_FA_Amortization extends hooks
             $data['error'] = $e->getMessage();
             $data['success'] = false;
         }
+    }
+
+    /**
+     * SUFFIX_MAP_LIST responder — list all active suffix map entries.
+     *
+     * Payload out: ['result' => [GlSuffixMapDto array, ...], 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-003 (suffix mapping list)
+     */
+    public function SUFFIX_MAP_LIST(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        try {
+            $service = new \Ksfraser\FrontAccounting\Amortization\Service\FaGlSubAccountService(TB_PREF);
+            $map = $service->listSuffixMap();
+            $result = array();
+            foreach ($map as $entry) {
+                $result[] = $entry->toArray();
+            }
+            $data['result'] = $result;
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * SUFFIX_MAP_UPDATE responder — upsert a suffix map entry.
+     *
+     * Payload in: ['account_type' => string, 'suffix_alpha' => string|null,
+     *   'suffix_numeric' => int|null, 'sort_order' => int, 'is_active' => bool]
+     * Payload out: ['success' => bool, 'id' => int|null]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-003 (suffix mapping update)
+     */
+    public function SUFFIX_MAP_UPDATE(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        global $db;
+        try {
+            $accountType = $data['account_type'] ?? '';
+            $suffixAlpha = $data['suffix_alpha'] ?? null;
+            $suffixNumeric = isset($data['suffix_numeric']) && $data['suffix_numeric'] !== ''
+                ? (int) $data['suffix_numeric'] : null;
+            $sortOrder = (int) ($data['sort_order'] ?? 0);
+            $isActive = !empty($data['is_active']) ? 1 : 0;
+
+            if ($accountType === '') {
+                $data['error'] = 'account_type is required';
+                $data['success'] = false;
+                return;
+            }
+
+            // Upsert by account_type
+            $existing = $this->findSuffixMapRow($accountType);
+            if ($existing) {
+                db_query("UPDATE " . TB_PREF . "ksf_amortization_gl_suffix_map SET
+                    suffix_alpha = " . db_escape($suffixAlpha) . ",
+                    suffix_numeric = " . ($suffixNumeric !== null ? (int) $suffixNumeric : 'NULL') . ",
+                    sort_order = " . (int) $sortOrder . ",
+                    is_active = " . (int) $isActive . ",
+                    updated_at = NOW()
+                    WHERE account_type = " . db_escape($accountType),
+                    'Could not update suffix map entry');
+                $data['id'] = $existing['id'];
+            } else {
+                db_query("INSERT INTO " . TB_PREF . "ksf_amortization_gl_suffix_map
+                    (account_type, suffix_alpha, suffix_numeric, sort_order, is_active, created_at)
+                    VALUES (
+                        " . db_escape($accountType) . ",
+                        " . db_escape($suffixAlpha) . ",
+                        " . ($suffixNumeric !== null ? (int) $suffixNumeric : 'NULL') . ",
+                        " . (int) $sortOrder . ",
+                        " . (int) $isActive . ",
+                        NOW()
+                    )",
+                    'Could not insert suffix map entry');
+                $data['id'] = (int) db_insert_id($db, TB_PREF . 'ksf_amortization_gl_suffix_map');
+            }
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * Find a suffix map row by account type.
+     *
+     * @param string $accountType
+     * @return array|null
+     */
+    private function findSuffixMapRow(string $accountType) {
+        global $db;
+        $sql = "SELECT id FROM " . TB_PREF . "ksf_amortization_gl_suffix_map
+            WHERE account_type = " . db_escape($accountType) . " LIMIT 1";
+        $res = db_query($sql, 'Could not fetch suffix map row');
+        return $res ? db_fetch_assoc($res) : null;
     }
 }

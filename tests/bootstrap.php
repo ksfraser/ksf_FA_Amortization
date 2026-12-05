@@ -36,5 +36,43 @@ if (!function_exists('db_insert_id')) {
         return 1;
     }
 }
+if (!function_exists('get_pref')) {
+    function get_pref($name, $default = false) {
+        $prefs = [
+            'ksf_amortization_allow_alpha' => false,
+        ];
+        return $prefs[$name] ?? $default;
+    }
+}
 
 require_once __DIR__ . '/../vendor/autoload.php';
+
+// Autoload the package's own source (root package not in vendor/)
+spl_autoload_register(function ($class) {
+    $prefix = 'ksfraser\\FrontAccounting\\Amortization\\';
+    if (strpos($class, $prefix) === 0) {
+        $relative = substr($class, strlen($prefix));
+        $file = __DIR__ . '/../src/Ksfraser/FrontAccounting/Amortization/' . str_replace('\\', '/', $relative) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+    // Autoload ksf_FA_Common classes (symlinked in vendor)
+    $prefix2 = 'ksfraser\\FrontAccounting\\Common\\';
+    if (strpos($class, $prefix2) === 0) {
+        $relative = substr($class, strlen($prefix2));
+        $file = __DIR__ . '/../vendor/ksfraser/ksf-fa-common/src/' . str_replace('\\', '/', $relative) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+    // Autoload ksf_Amortization core classes (symlinked in vendor)
+    $prefix3 = 'ksfraser\\Amortization\\';
+    if (strpos($class, $prefix3) === 0) {
+        $relative = substr($class, strlen($prefix3));
+        $file = __DIR__ . '/../vendor/ksfraser/ksf-amortization/src/Ksfraser/Amortization/' . str_replace('\\', '/', $relative) . '.php';
+        if (is_file($file)) {
+            require $file;
+        }
+    }
+});
