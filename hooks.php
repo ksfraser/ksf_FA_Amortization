@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/ComposerDependencies.php';
-\Ksfraser\FrontAccounting\Amortization\Utils\ComposerDependencies::ensure(__DIR__);
+\ksfraser\FrontAccounting\Common\Utils\ComposerDependencies::ensure(__DIR__);
 
 $autoload_path = dirname(__FILE__) . '/vendor/autoload.php';
 if (file_exists($autoload_path)) {
