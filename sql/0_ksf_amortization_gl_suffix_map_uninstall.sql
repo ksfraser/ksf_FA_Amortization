@@ -1,3 +1,0 @@
--- ksf_FA_Amortization: uninstall schema
--- DESTRUCTIVE: uncomment only when the data is knowingly being discarded.
--- DROP TABLE IF EXISTS `0_ksf_amortization_gl_suffix_map`;

@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Ksfraser\FrontAccounting\Amortization\Service;
 
+use ksfraser\FrontAccounting\Common\Gl\GlSubAccountDto;
+use ksfraser\FrontAccounting\Common\Gl\GlSuffixMapDto;
 use Ksfraser\Amortization\Dto\JournalEntryDto;
 use Ksfraser\Amortization\Dto\LoanDto;
 use Ksfraser\Amortization\Dto\RecurrentJournalTemplateDto;
@@ -12,8 +14,6 @@ use Ksfraser\Amortization\Service\GlPosterInterface;
 use Ksfraser\Amortization\Service\JournalPosterInterface;
 use Ksfraser\Amortization\Service\RecurrentJournalService;
 use Ksfraser\FrontAccounting\Amortization\Repository\FaLoanRepository;
-use ksfraser\FrontAccounting\Common\Gl\GlSubAccountDto;
-use ksfraser\FrontAccounting\Common\Gl\GlSuffixMapDto;
 
 /**
  * AmortizationManager — FA-side service that wires the standalone
@@ -25,6 +25,7 @@ use ksfraser\FrontAccounting\Common\Gl\GlSuffixMapDto;
  *     recalculation and void-and-repost of future journal entries
  *   - recurrent journal entry generation and posting
  *   - GL account role configuration
+ *   - GL sub-account configuration (delegated to ksf_FA_ManageGL via hooks)
  *
  * PHP 7.3 compatible.
  *
@@ -44,8 +45,6 @@ class AmortizationManager
     private $journalService;
     /** @var GlPoster */
     private $glPoster;
-    /** @var FaGlSubAccountService */
-    private $subAccountService;
 
     /**
      * @param string $tablePrefix company table prefix (TB_PREF)
@@ -57,13 +56,13 @@ class AmortizationManager
         $calculator = new \Ksfraser\Amortization\Calculator\ScheduleCalculator();
         $this->glPoster = new GlPoster($glAccounts);
         $this->journalService = new RecurrentJournalService($loanRepo, $this->glPoster);
-        $this->subAccountService = new FaGlSubAccountService($tablePrefix);
         $this->service = new AmortizationService($loanRepo, $calculator, $this->glPoster, $this->journalService);
     }
 
     /**
      * Register a new loan, calculate its schedule, post GL entries,
-     * and calculate sub-account GL codes for each role.
+     * and calculate sub-account GL codes for each role via
+     * ksf_FA_ManageGL hooks.
      *
      * @param array $input loan input data
      * @return int new loan id
@@ -72,12 +71,13 @@ class AmortizationManager
     {
         $accountType = $input['registeredAccountType'] ?? 'other';
 
-        // Calculate sub-account codes for each GL role before persisting.
+        // Calculate sub-account codes for each GL role via hooks (delegated to
+        // ksf_FA_ManageGL).
         $subAccounts = [];
         foreach (['liability' => 'mainGlLiability', 'interest' => 'mainGlInterest', 'cash' => 'mainGlCash'] as $role => $inputKey) {
             $mainGl = $input[$inputKey] ?? null;
             if ($mainGl !== null && $mainGl !== '') {
-                $subAccount = $this->subAccountService->calculate($mainGl, $accountType);
+                $subAccount = $this->calculateSubAccount($mainGl, $input['personCode'] ?? '', $accountType);
                 $input['subAccount' . ucfirst($role)] = $subAccount->fullCode;
                 $subAccounts[$role] = $subAccount;
             }
@@ -89,8 +89,9 @@ class AmortizationManager
     }
 
     /**
-     * Calculate (peek) the sub-account code for a main GL + account type
-     * without persisting the instance counter.
+     * Calculate (peek) the sub-account code for a main GL + person + account type
+     * without persisting the instance counter. Delegates to
+     * ksf_FA_ManageGL via the GLSUBACCOUNT_PEEK hook.
      *
      * @param string $mainGl
      * @param string $personCode
@@ -99,17 +100,52 @@ class AmortizationManager
      */
     public function calculateSubAccount(string $mainGl, string $personCode, string $accountType): GlSubAccountDto
     {
-        return $this->subAccountService->peek($mainGl, $personCode, $accountType);
+        global $Hooks;
+        if (!isset($Hooks['ksf_FA_ManageGL'])) {
+            throw new \InvalidArgumentException('ksf_FA_ManageGL module is not active; cannot calculate sub-account code');
+        }
+
+        $data = [
+            'main_gl' => $mainGl,
+            'person_code' => $personCode,
+            'account_type' => $accountType,
+        ];
+        hook_invoke('ksf_FA_ManageGL', 'GLSUBACCOUNT_PEEK', $data);
+
+        if (!isset($data['success']) || !$data['success']) {
+            throw new \InvalidArgumentException(
+                isset($data['error']) ? $data['error'] : 'Failed to calculate sub-account code'
+            );
+        }
+
+        return new GlSubAccountDto($data['result']);
     }
 
     /**
      * List all active suffix map entries, ordered by cradle-to-grave sort order.
+     * Delegates to ksf_FA_ManageGL via the GLSUBACCOUNT_LIST_SUFFIX_MAP hook.
      *
      * @return GlSuffixMapDto[]
      */
     public function listSuffixMap(): array
     {
-        return $this->subAccountService->listSuffixMap();
+        global $Hooks;
+        if (!isset($Hooks['ksf_FA_ManageGL'])) {
+            return array();
+        }
+
+        $data = array();
+        hook_invoke('ksf_FA_ManageGL', 'GLSUBACCOUNT_LIST_SUFFIX_MAP', $data);
+
+        if (!isset($data['success']) || !$data['success']) {
+            return array();
+        }
+
+        $result = array();
+        foreach ($data['result'] as $entry) {
+            $result[] = new GlSuffixMapDto($entry);
+        }
+        return $result;
     }
 
     /**

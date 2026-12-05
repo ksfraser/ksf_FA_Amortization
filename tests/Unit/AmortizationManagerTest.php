@@ -3,8 +3,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use ksfraser\FrontAccounting\Common\Gl\GlSuffixMapDto;
+use Ksfraser\Amortization\Dto\JournalEntryDto;
+use Ksfraser\Amortization\Dto\RecurrentJournalTemplateDto;
+use Ksfraser\Amortization\Service\AmortizationService;
+use Ksfraser\Amortization\Service\RecurrentJournalService;
 use Ksfraser\FrontAccounting\Amortization\Service\AmortizationManager;
+use Ksfraser\FrontAccounting\Amortization\Service\GlPoster;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,6 +16,18 @@ use PHPUnit\Framework\TestCase;
  */
 class AmortizationManagerTest extends TestCase
 {
+    /** @var \PHPUnit\Framework\MockObject\MockObject|AmortizationService */
+    private $service;
+
+    /** @var \PHPUnit\Framework\MockObject\MockObject|RecurrentJournalService */
+    private $journalService;
+
+    protected function setUp(): void
+    {
+        $this->service = $this->createMock(AmortizationService::class);
+        $this->journalService = $this->createMock(RecurrentJournalService::class);
+    }
+
     public function testCalculateSubAccountDelegates(): void
     {
         $GLOBALS['FA_DB_FETCH_ROWS'] = [
@@ -20,12 +36,10 @@ class AmortizationManagerTest extends TestCase
         ];
         $GLOBALS['FA_DB_FETCH_IDX'] = 0;
 
+        // ManageGL is not active in unit tests, so calculateSubAccount should throw
         $manager = new AmortizationManager('0_');
-        $result = $manager->calculateSubAccount('1234', '1', 'RRSP');
-
-        $this->assertSame('1234.1.2.1', $result->fullCode);
-        $this->assertSame('2', $result->suffix);
-        $this->assertSame(1, $result->instance);
+        $this->expectException(\InvalidArgumentException::class);
+        $manager->calculateSubAccount('1234', '1', 'RRSP');
     }
 
     public function testListSuffixMapDelegates(): void
@@ -38,11 +52,25 @@ class AmortizationManagerTest extends TestCase
         ];
         $GLOBALS['FA_DB_FETCH_IDX'] = 0;
 
+        // ManageGL is not active in unit tests, so listSuffixMap returns empty
         $manager = new AmortizationManager('0_');
         $result = $manager->listSuffixMap();
 
-        $this->assertCount(2, $result);
-        $this->assertSame('RRSP', $result[0]->accountType);
-        $this->assertSame('RESP', $result[1]->accountType);
+        $this->assertSame([], $result);
+    }
+
+    public function testSetGlAccountsDelegates(): void
+    {
+        $glPoster = $this->createMock(GlPoster::class);
+        $glPoster->expects($this->once())
+            ->method('setAccounts')
+            ->with(['loan_liability' => '1234']);
+
+        $manager = new AmortizationManager('0_');
+        $ref = new \ReflectionProperty($manager, 'glPoster');
+        $ref->setAccessible(true);
+        $ref->setValue($manager, $glPoster);
+
+        $manager->setGlAccounts(['loan_liability' => '1234']);
     }
 }

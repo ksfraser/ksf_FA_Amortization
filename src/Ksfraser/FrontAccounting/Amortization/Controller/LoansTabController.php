@@ -22,6 +22,10 @@ use Ksfraser\HTML\HtmlHelper;
  * @BABOK Related: FR-AM-001-001 (register loan)
  * @BABOK Related: FR-AM-001-002 (view loan register)
  * @BABOK Related: FR-AM-003 (GL journal entries)
+ *
+ * @note Requires ksf_FA_ManageGL module to be active for GL sub-account
+ *       calculation (suffix map). Without it, sub-account codes cannot be
+ *       generated.
  */
 class LoansTabController extends AbstractTabController
 {
