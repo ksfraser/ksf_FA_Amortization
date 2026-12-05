@@ -6,6 +6,7 @@ namespace Ksfraser\FrontAccounting\Amortization\App;
 use ksfraser\FrontAccounting\Common\App\AbstractAppShell;
 use ksfraser\FrontAccounting\Common\App\TabRegistration;
 use Ksfraser\FrontAccounting\Amortization\Controller\LoansTabController;
+use Ksfraser\FrontAccounting\Amortization\Controller\SuffixMapTabController;
 
 /**
  * AmortizationAppShell — registers the amortization CRUD tab.
@@ -33,6 +34,8 @@ class AmortizationAppShell extends AbstractAppShell
         $tabs = [
             ['key' => 'loans', 'label' => '&Loans', 'controller' => LoansTabController::class,
              'security' => 'SA_AMORTIZATION_VIEW'],
+            ['key' => 'suffix_map', 'label' => '&Suffix Map', 'controller' => SuffixMapTabController::class,
+             'security' => 'SA_AMORTIZATION_ADMIN'],
         ];
 
         $priority = 0;

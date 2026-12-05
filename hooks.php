@@ -13,6 +13,7 @@ define('SS_ksf_FA_Amortization', 202 << 8);
 if (!defined('SA_AMORTIZATION_VIEW')) {
     define('SA_AMORTIZATION_VIEW', SS_ksf_FA_Amortization | 1);
     define('SA_AMORTIZATION_MANAGE', SS_ksf_FA_Amortization | 2);
+    define('SA_AMORTIZATION_ADMIN', SS_ksf_FA_Amortization | 3);
 }
 
 /**
@@ -42,6 +43,7 @@ class hooks_ksf_FA_Amortization extends hooks
 
         $security_areas['SA_AMORTIZATION_VIEW']   = array(SA_AMORTIZATION_VIEW,   _("View Loans"));
         $security_areas['SA_AMORTIZATION_MANAGE'] = array(SA_AMORTIZATION_MANAGE, _("Manage Loans"));
+        $security_areas['SA_AMORTIZATION_ADMIN']  = array(SA_AMORTIZATION_ADMIN,  _("Administer Loans"));
 
         return array($security_areas, $security_sections);
     }
@@ -61,6 +63,7 @@ class hooks_ksf_FA_Amortization extends hooks
                 '0_ksf_amortization_loans.sql'        => array('ksf_amortization_loans'),
                 '0_ksf_amortization_schedule.sql'     => array('ksf_amortization_schedule'),
                 '0_ksf_amortization_loan_events.sql'  => array('ksf_amortization_loan_events'),
+                '0_ksf_amortization_loan_rates.sql'   => array('ksf_amortization_loan_rates'),
                 '0_ksf_amortization_gl_suffix_map.sql' => array('ksf_amortization_gl_suffix_map'),
                 '0_ksf_amortization_gl_sub_account.sql'=> array('ksf_amortization_gl_sub_account'),
             );
@@ -114,7 +117,7 @@ class hooks_ksf_FA_Amortization extends hooks
         return array(
             'amortization.hooks_version' => '1.0',
             'amortization.module_version' => '1.0.0',
-            'amortization.features' => array('loans', 'schedule', 'gl_posting'),
+            'amortization.features' => array('loans', 'schedule', 'gl_posting', 'variable_rates', 'sub_account_gl'),
         );
     }
 
@@ -123,6 +126,7 @@ class hooks_ksf_FA_Amortization extends hooks
             'AMORTIZATION_MODULE_NAME' => $this->module_name,
             'SA_AMORTIZATION_VIEW' => SA_AMORTIZATION_VIEW,
             'SA_AMORTIZATION_MANAGE' => SA_AMORTIZATION_MANAGE,
+            'SA_AMORTIZATION_ADMIN' => SA_AMORTIZATION_ADMIN,
         );
         $data['_module'] = $this->module_name;
         return $data['constants'];
@@ -136,6 +140,7 @@ class hooks_ksf_FA_Amortization extends hooks
             'glsubaccount_calculate' => array('description' => 'Calculate GL sub-account code', 'methods' => ['GLSUBACCOUNT_CALCULATE', 'GLSUBACCOUNT_CALCULATED']),
             'glsubaccount_peek' => array('description' => 'Peek next GL sub-account instance', 'methods' => ['GLSUBACCOUNT_PEEK', 'GLSUBACCOUNT_PEEKED']),
             'glsubaccount_list_suffix_map' => array('description' => 'List GL suffix map entries', 'methods' => ['GLSUBACCOUNT_LIST_SUFFIX_MAP', 'GLSUBACCOUNT_SUFFIX_MAP_LISTED']),
+            'suffix_map_admin' => array('description' => 'Administer GL suffix map', 'methods' => ['SUFFIX_MAP_LIST', 'SUFFIX_MAP_UPDATE']),
         );
         $data['_module'] = $this->module_name;
         return $data['capabilities'];

@@ -273,12 +273,47 @@ class LoansTabController extends AbstractTabController
         echo $this->renderStart();
 
         $this->renderSummaryTable();
+        echo $this->renderExportLoansForm();
         echo $this->renderEntryForm();
         echo $this->renderScheduleBelowForm();
+        echo $this->renderExportScheduleForm();
         echo $this->renderLoanEventsSection();
         echo $this->renderRecurrentJournalSection();
 
         echo $this->renderEnd();
+    }
+
+    /**
+     * Render the export loan register CSV form.
+     *
+     * @return string
+     */
+    protected function renderExportLoansForm(): string
+    {
+        ob_start();
+        echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'] ?? '', ENT_QUOTES) . '">';
+        echo '<input type="submit" class="inputsubmit" name="export_loans_csv" value="' . _('Export Loan Register (CSV)') . '" />';
+        echo '</form>';
+        return (string) ob_get_clean();
+    }
+
+    /**
+     * Render the export schedule CSV form for the selected loan.
+     *
+     * @return string
+     */
+    protected function renderExportScheduleForm(): string
+    {
+        $pk = $this->context->getRecordId();
+        if ($pk === '') {
+            return '';
+        }
+        ob_start();
+        echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'] ?? '', ENT_QUOTES) . '">';
+        echo '<input type="hidden" name="' . $this->getPkField() . '" value="' . htmlspecialchars($pk, ENT_QUOTES) . '">';
+        echo '<input type="submit" class="inputsubmit" name="export_schedule_csv_' . $pk . '" value="' . _('Export Schedule (CSV)') . '" />';
+        echo '</form>';
+        return (string) ob_get_clean();
     }
 
     /**
@@ -295,7 +330,7 @@ class LoansTabController extends AbstractTabController
         $pk = (string) $this->context->getRecordId();
 
         // Loan event actions arrive as <verb>_<loanId> submit buttons.
-        $eventVerbs = ['extra_payment', 'skip_payment', 'double_payment', 'lump_sum_payment'];
+        $eventVerbs = ['extra_payment', 'skip_payment', 'double_payment', 'lump_sum_payment', 'rate_change'];
         foreach ($eventVerbs as $verb) {
             foreach ($post as $key => $value) {
                 if (strpos((string) $key, $verb . '_') === 0 && $value !== '') {
@@ -316,6 +351,9 @@ class LoansTabController extends AbstractTabController
                                 break;
                             case 'lump_sum_payment':
                                 $this->manager->recordLumpSumPayment((int)$eventPk, $eventDate, $eventAmount, $eventNotes);
+                                break;
+                            case 'rate_change':
+                                $this->manager->recordRateChange((int)$eventPk, $eventDate, $eventAmount, $eventNotes);
                                 break;
                         }
                         display_notification(_('Loan event recorded and schedule recalculated.'));
@@ -349,6 +387,86 @@ class LoansTabController extends AbstractTabController
             }
             return;
         }
+
+        // Export CSV: loan register or amortization schedule for a single loan.
+        if (isset($post['export_loans_csv']) && $post['export_loans_csv'] !== '') {
+            $this->exportLoansCsv();
+            return;
+        }
+        if (isset($post['export_schedule_csv_' . $pk]) && $post['export_schedule_csv_' . $pk] !== '' && $pk !== '') {
+            $this->exportScheduleCsv((int)$pk);
+            return;
+        }
+    }
+
+    /**
+     * Export the loan register as CSV.
+     *
+     * @return void
+     */
+    private function exportLoansCsv(): void
+    {
+        $loans = $this->manager->listLoans();
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="amortization_loans.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, [
+            'Loan #', 'Borrower Name', 'Borrower Type', 'Person Code',
+            'Start Date', 'Interest Rate %', 'Principal', 'Term (Years)',
+            'Pmts/Year', 'Regular Payment', 'Status', 'Sub-Account Liability',
+            'Sub-Account Interest', 'Sub-Account Cash',
+        ]);
+        foreach ($loans as $loan) {
+            fputcsv($out, [
+                (int)$loan->id, $loan->borrowerName, $loan->borrowerType,
+                $loan->personCode, $loan->startDate, number_format($loan->interestRate, 2),
+                number_format($loan->principal, 2), (int)$loan->termYears,
+                (int)$loan->paymentsPerYear, number_format($loan->regularPayment, 2),
+                $loan->status, $loan->subAccountLiability ?? '',
+                $loan->subAccountInterest ?? '', $loan->subAccountCash ?? '',
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    /**
+     * Export the amortization schedule for a single loan as CSV.
+     *
+     * @param int $loanId
+     * @return void
+     */
+    private function exportScheduleCsv(int $loanId): void
+    {
+        try {
+            $result = $this->manager->getLoanWithSchedule($loanId);
+        } catch (\Ksfraser\Amortization\Exception\LoanNotFoundException $e) {
+            display_error($e->getMessage());
+            return;
+        }
+        $loan = $result['loan'];
+        $schedule = $result['schedule'];
+
+        header('Content-Type: text/csv');
+        header('Content-Disposition: attachment; filename="amortization_schedule_loan_' . $loanId . '.csv"');
+        $out = fopen('php://output', 'w');
+        fputcsv($out, [
+            'Loan #', 'Payment #', 'Payment Date', 'Beginning Balance',
+            'Payment Amount', 'Principal Payment', 'Interest Payment', 'Ending Balance',
+        ]);
+        foreach ($schedule as $row) {
+            if (!$row instanceof \Ksfraser\Amortization\Dto\ScheduleEntryDto) {
+                continue;
+            }
+            fputcsv($out, [
+                (int)$loan->id, (int)$row->paymentNumber, $row->paymentDate,
+                number_format($row->beginningBalance, 2), number_format($row->paymentAmount, 2),
+                number_format($row->principalPayment, 2), number_format($row->interestPayment, 2),
+                number_format($row->endingBalance, 2),
+            ]);
+        }
+        fclose($out);
+        exit;
     }
 
     /**
@@ -407,6 +525,18 @@ class LoansTabController extends AbstractTabController
             echo '</tr></table>';
             echo '</form>';
         }
+
+        // Rate change — different fields (new interest rate).
+        echo '<form method="post" action="' . htmlspecialchars($_SERVER['PHP_SELF'] ?? '', ENT_QUOTES) . '">';
+        echo '<input type="hidden" name="' . $this->getPkField() . '" value="' . htmlspecialchars($pk, ENT_QUOTES) . '">';
+        echo '<table class="tablestyle2"><tr>';
+        echo '<td>' . _('Change Interest Rate') . '</td>';
+        echo '<td>' . _('Effective Date') . ': ' . HtmlHelper::input('text', 'rate_change_date_' . $pk, date('Y-m-d'), array('size'=>12)) . '</td>';
+        echo '<td>' . _('New Rate %') . ': ' . HtmlHelper::input('text', 'rate_change_amount_' . $pk, '', array('size'=>12)) . '</td>';
+        echo '<td>' . _('Notes') . ': ' . HtmlHelper::input('text', 'rate_change_notes_' . $pk, '', array('size'=>20)) . '</td>';
+        echo '<td><input type="submit" class="inputsubmit" name="rate_change_' . $pk . '" value="' . _('Record') . '" /></td>';
+        echo '</tr></table>';
+        echo '</form>';
         return (string) ob_get_clean();
     }
 

@@ -189,6 +189,21 @@ class AmortizationManager
     }
 
     /**
+     * Record a variable interest rate change effective on a date.
+     * Recalculates the schedule and voids/reposts future journal entries.
+     *
+     * @param int    $loanId
+     * @param string $effectiveDate YYYY-MM-DD
+     * @param float  $interestRate Annual interest rate %
+     * @param string $notes
+     * @return void
+     */
+    public function recordRateChange(int $loanId, string $effectiveDate, float $interestRate, string $notes = ''): void
+    {
+        $this->service->recordRateChange($loanId, $effectiveDate, $interestRate, $notes);
+    }
+
+    /**
      * Generate the recurrent journal entries for a loan (one per schedule row).
      *
      * @param RecurrentJournalTemplateDto $template

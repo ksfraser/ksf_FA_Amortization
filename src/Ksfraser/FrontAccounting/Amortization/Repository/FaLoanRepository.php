@@ -5,6 +5,7 @@ namespace Ksfraser\FrontAccounting\Amortization\Repository;
 
 use Ksfraser\Amortization\Dto\LoanDto;
 use Ksfraser\Amortization\Dto\LoanEventDto;
+use Ksfraser\Amortization\Dto\LoanRateDto;
 use Ksfraser\Amortization\Dto\ScheduleEntryDto;
 use Ksfraser\Amortization\Exception\LoanNotFoundException;
 use Ksfraser\Amortization\Repository\LoanRepositoryInterface;
@@ -232,6 +233,45 @@ class FaLoanRepository implements LoanRepositoryInterface
                 'event_date'=> $row['event_date'],
                 'amount'    => (float)$row['amount'],
                 'notes'     => $row['notes'] ?? '',
+            );
+        }
+        return $out;
+    }
+
+    public function insertLoanRate(int $loanId, LoanRateDto $rate): int
+    {
+        global $db;
+        $sql = "INSERT INTO " . $this->table('ksf_amortization_loan_rates') . "
+            (loan_id, effective_date, interest_rate, rate_type, notes)
+            VALUES (
+                " . (int)$loanId . ",
+                '" . db_escape($rate->effectiveDate) . "',
+                " . (float)$rate->interestRate . ",
+                " . db_escape($rate->rateType) . ",
+                " . db_escape($rate->notes) . "
+            )";
+        if (!db_query($sql, 'Could not insert loan rate')) {
+            return 0;
+        }
+        return (int)db_insert_id($db, $this->table('ksf_amortization_loan_rates'));
+    }
+
+    public function getLoanRates(int $loanId): array
+    {
+        global $db;
+        $sql = "SELECT * FROM " . $this->table('ksf_amortization_loan_rates')
+            . " WHERE loan_id = " . (int)$loanId
+            . " ORDER BY effective_date, id";
+        $res = db_query($sql, 'Could not fetch loan rates');
+        $out = array();
+        while ($row = db_fetch_assoc($res)) {
+            $out[] = array(
+                'id'           => (int)$row['id'],
+                'loan_id'      => (int)$row['loan_id'],
+                'effective_date'=> $row['effective_date'],
+                'interest_rate'=> (float)$row['interest_rate'],
+                'rate_type'    => $row['rate_type'],
+                'notes'        => $row['notes'] ?? '',
             );
         }
         return $out;
