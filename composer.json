@@ -42,6 +42,10 @@
         {
             "type": "path",
             "url": "../ksf_html"
+        },
+        {
+            "type": "path",
+            "url": "../ksf_FA_Common"
         }
     ],
     "extra": {

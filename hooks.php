@@ -133,6 +133,9 @@ class hooks_ksf_FA_Amortization extends hooks
             'loan_create' => array('description' => 'Create loans', 'methods' => ['CREATE_LOAN', 'LOAN_CREATED']),
             'loan_search' => array('description' => 'Search loans', 'methods' => ['SEARCH_LOAN', 'LOAN_FOUND']),
             'schedule_calculate' => array('description' => 'Calculate schedule', 'methods' => ['CALCULATE_SCHEDULE', 'SCHEDULE_CALCULATED']),
+            'glsubaccount_calculate' => array('description' => 'Calculate GL sub-account code', 'methods' => ['GLSUBACCOUNT_CALCULATE', 'GLSUBACCOUNT_CALCULATED']),
+            'glsubaccount_peek' => array('description' => 'Peek next GL sub-account instance', 'methods' => ['GLSUBACCOUNT_PEEK', 'GLSUBACCOUNT_PEEKED']),
+            'glsubaccount_list_suffix_map' => array('description' => 'List GL suffix map entries', 'methods' => ['GLSUBACCOUNT_LIST_SUFFIX_MAP', 'GLSUBACCOUNT_SUFFIX_MAP_LISTED']),
         );
         $data['_module'] = $this->module_name;
         return $data['capabilities'];
@@ -179,6 +182,125 @@ class hooks_ksf_FA_Amortization extends hooks
         exec('composer install --no-interaction --prefer-dist 2>&1', $output, $return_code);
         if ($return_code !== 0) {
             error_log('ksf_FA_Amortization: composer install failed: ' . implode("\n", $output));
+        }
+    }
+
+    /**
+     * GLSUBACCOUNT_CALCULATE responder — calculate a GL sub-account code.
+     *
+     * Payload in:  ['main_gl' => string, 'person_code' => string, 'account_type' => string]
+     * Payload out: ['result' => GlSubAccountDto array, 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-002 (calculate sub-account code)
+     */
+    public function GLSUBACCOUNT_CALCULATE(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        $mainGl = $data['main_gl'] ?? '';
+        $personCode = $data['person_code'] ?? '';
+        $accountType = $data['account_type'] ?? '';
+
+        if ($mainGl === '' || $personCode === '' || $accountType === '') {
+            $data['error'] = 'main_gl, person_code, and account_type are required';
+            $data['success'] = false;
+            return;
+        }
+
+        try {
+            $service = new \Ksfraser\FrontAccounting\Amortization\Service\FaGlSubAccountService(TB_PREF);
+            $result = $service->calculate($mainGl, $personCode, $accountType);
+            $data['result'] = $result->toArray();
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * GLSUBACCOUNT_PEEK responder — peek next GL sub-account instance without persisting.
+     *
+     * Payload in:  ['main_gl' => string, 'person_code' => string, 'account_type' => string]
+     * Payload out: ['result' => GlSubAccountDto array, 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-002 (calculate sub-account code)
+     */
+    public function GLSUBACCOUNT_PEEK(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        $mainGl = $data['main_gl'] ?? '';
+        $personCode = $data['person_code'] ?? '';
+        $accountType = $data['account_type'] ?? '';
+
+        if ($mainGl === '' || $personCode === '' || $accountType === '') {
+            $data['error'] = 'main_gl, person_code, and account_type are required';
+            $data['success'] = false;
+            return;
+        }
+
+        try {
+            $service = new \Ksfraser\FrontAccounting\Amortization\Service\FaGlSubAccountService(TB_PREF);
+            $result = $service->peek($mainGl, $personCode, $accountType);
+            $data['result'] = $result->toArray();
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * GLSUBACCOUNT_LIST_SUFFIX_MAP responder — list all active suffix map entries.
+     *
+     * Payload out: ['result' => [GlSuffixMapDto array, ...], 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-003 (suffix mapping alpha vs numeric)
+     */
+    public function GLSUBACCOUNT_LIST_SUFFIX_MAP(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        try {
+            $service = new \Ksfraser\FrontAccounting\Amortization\Service\FaGlSubAccountService(TB_PREF);
+            $map = $service->listSuffixMap();
+            $result = array();
+            foreach ($map as $entry) {
+                $result[] = $entry->toArray();
+            }
+            $data['result'] = $result;
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
         }
     }
 }

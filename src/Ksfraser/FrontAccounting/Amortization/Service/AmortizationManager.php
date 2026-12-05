@@ -12,6 +12,8 @@ use Ksfraser\Amortization\Service\GlPosterInterface;
 use Ksfraser\Amortization\Service\JournalPosterInterface;
 use Ksfraser\Amortization\Service\RecurrentJournalService;
 use Ksfraser\FrontAccounting\Amortization\Repository\FaLoanRepository;
+use ksfraser\FrontAccounting\Common\Gl\GlSubAccountDto;
+use ksfraser\FrontAccounting\Common\Gl\GlSuffixMapDto;
 
 /**
  * AmortizationManager — FA-side service that wires the standalone
@@ -91,18 +93,19 @@ class AmortizationManager
      * without persisting the instance counter.
      *
      * @param string $mainGl
+     * @param string $personCode
      * @param string $accountType
-     * @return \Ksfraser\Amortization\Dto\GlSubAccountDto
+     * @return GlSubAccountDto
      */
-    public function calculateSubAccount(string $mainGl, string $accountType): \Ksfraser\Amortization\Dto\GlSubAccountDto
+    public function calculateSubAccount(string $mainGl, string $personCode, string $accountType): GlSubAccountDto
     {
-        return $this->subAccountService->peek($mainGl, $accountType);
+        return $this->subAccountService->peek($mainGl, $personCode, $accountType);
     }
 
     /**
      * List all active suffix map entries, ordered by cradle-to-grave sort order.
      *
-     * @return \Ksfraser\Amortization\Dto\GlSuffixMapDto[]
+     * @return GlSuffixMapDto[]
      */
     public function listSuffixMap(): array
     {

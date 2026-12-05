@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace Ksfraser\FrontAccounting\Amortization\Service;
 
-use Ksfraser\Amortization\Dto\GlSubAccountDto;
-use Ksfraser\Amortization\Dto\GlSuffixMapDto;
-use Ksfraser\Amortization\Service\GlSubAccountInterface;
+use ksfraser\FrontAccounting\Common\Gl\GlSubAccountDto;
+use ksfraser\FrontAccounting\Common\Gl\GlSubAccountInterface;
+use ksfraser\FrontAccounting\Common\Gl\GlSuffixMapDto;
 
 /**
  * FaGlSubAccountService — FA-backed implementation of GlSubAccountInterface.
@@ -130,7 +130,7 @@ class FaGlSubAccountService implements GlSubAccountInterface
         $res = db_query($sql, 'Could not fetch GL suffix map');
         $out = [];
         while ($row = db_fetch_assoc($res)) {
-            $out[] = new \Ksfraser\Amortization\Dto\GlSuffixMapDto([
+            $out[] = new GlSuffixMapDto([
                 'id'           => (int)($row['id'] ?? 0),
                 'accountType'  => $row['account_type'] ?? '',
                 'suffixAlpha'  => $row['suffix_alpha'] ?? null,
@@ -146,7 +146,7 @@ class FaGlSubAccountService implements GlSubAccountInterface
      * Find a suffix map entry by account type.
      *
      * @param string $accountType
-     * @return \Ksfraser\Amortization\Dto\GlSuffixMapDto|null
+     * @return GlSuffixMapDto|null
      */
     private function findSuffixMap(string $accountType)
     {
@@ -159,7 +159,7 @@ class FaGlSubAccountService implements GlSubAccountInterface
         if (!$row) {
             return null;
         }
-        return new \Ksfraser\Amortization\Dto\GlSuffixMapDto([
+        return new GlSuffixMapDto([
             'id'           => (int)($row['id'] ?? 0),
             'accountType'  => $row['account_type'] ?? '',
             'suffixAlpha'  => $row['suffix_alpha'] ?? null,
@@ -172,11 +172,11 @@ class FaGlSubAccountService implements GlSubAccountInterface
     /**
      * Select alpha or numeric suffix based on the allow_alpha preference.
      *
-     * @param \Ksfraser\Amortization\Dto\GlSuffixMapDto $map
+     * @param GlSuffixMapDto $map
      * @return string
      * @throws \InvalidArgumentException
      */
-    private function selectSuffix(\Ksfraser\Amortization\Dto\GlSuffixMapDto $map): string
+    private function selectSuffix(GlSuffixMapDto $map): string
     {
         if ($this->allowAlpha && $map->suffixAlpha !== null && $map->suffixAlpha !== '') {
             return $map->suffixAlpha;
