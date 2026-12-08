@@ -8,20 +8,24 @@ test('debug loans page', async ({ page }) => {
   await page.click('input[type="submit"]');
   await page.waitForTimeout(3000);
 
+  console.log('After login URL:', page.url());
+  console.log('After login Title:', await page.title());
+
   // Navigate to loans page
   await page.goto('http://192.168.1.88:8090/modules/ksf_FA_Amortization/index.php?view=loans');
-  await page.waitForTimeout(5000);
+  await page.waitForTimeout(3000);
 
-  console.log('URL:', page.url());
-  console.log('Title:', await page.title());
+  console.log('After navigate URL:', page.url());
+  console.log('After navigate Title:', await page.title());
 
+  // Get page content
   const content = await page.content();
   console.log('Content length:', content.length);
-  console.log('Content preview:', content.substring(0, 1000));
+  console.log('Content preview:', content.substring(0, 500));
 
-  // Check what's on the page
-  const bodyText = await page.locator('body').textContent();
-  console.log('Body text preview:', bodyText.substring(0, 500));
+  // Check tables
+  const tables = await page.locator('table').count();
+  console.log('Table count:', tables);
 
   await page.waitForTimeout(5000);
 });

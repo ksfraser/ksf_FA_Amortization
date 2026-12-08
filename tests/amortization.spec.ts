@@ -6,26 +6,23 @@ test.use({
 });
 
 test.beforeEach(async ({ page }) => {
-  // Navigate to FA login page
-  await page.goto('http://192.168.1.88:8090/');
-
   // Login as admin/admin
+  await page.goto('http://192.168.1.88:8090/');
   await page.fill('input[name="user_name_entry_field"]', 'admin');
   await page.fill('input[name="password"]', 'admin');
   await page.click('input[type="submit"]');
   await page.waitForTimeout(3000);
 
-  // Navigate to extensions page and activate amortization module
+  // Activate the amortization module via Extensions page
   await page.goto('http://192.168.1.88:8090/admin/inst_module.php');
   await page.waitForTimeout(3000);
 
-  // Check if module is already active
+  // Check if ksf_FA_Amortization is in the list
   const pageContent = await page.content();
   if (pageContent.includes('ksf_FA_Amortization')) {
-    // Check if it's already active - look for the activate checkbox
+    // Look for the activate checkbox for this module
     const activateCheckbox = page.locator('input[name="Active*"]').first();
     if (await activateCheckbox.count() > 0) {
-      // Check if already checked
       const isChecked = await activateCheckbox.isChecked();
       if (!isChecked) {
         await activateCheckbox.check();
@@ -44,7 +41,7 @@ test('loan register page loads and shows loan summary table', async ({ page }) =
   // Wait for the page to load
   await page.waitForSelector('table', { timeout: 10000 });
 
-  // Check that the page title contains "Loans" or "Amortization"
+  // Check that the page loaded
   const title = await page.title();
   expect(title).toContain('Loan');
 });
