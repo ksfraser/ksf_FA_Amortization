@@ -8,23 +8,18 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    baseURL: 'http://localhost:8090',
+    baseURL: 'http://192.168.1.88:8090',
     trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
   projects: [
     {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
-        // Use system Chromium
         executablePath: '/usr/bin/chromium',
       },
     },
   ],
-  webServer: {
-    // FA is already running on 8090, no web server needed
-    command: '',
-    port: 8090,
-    reuseExistingServer: !process.env.CI,
-  },
 });

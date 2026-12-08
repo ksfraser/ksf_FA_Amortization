@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use ksfraser\FrontAccounting\Amortization\Controller\SuffixMapTabController;
+use Ksfraser\FrontAccounting\Amortization\Controller\SuffixMapTabController;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -11,16 +11,46 @@ use PHPUnit\Framework\TestCase;
  */
 class SuffixMapTabControllerTest extends TestCase
 {
+    /** @var SuffixMapTabController */
+    private $controller;
+
+    protected function setUp(): void
+    {
+        $this->controller = new SuffixMapTabController();
+    }
+
     public function testControllerHasExpectedMethods(): void
     {
-        $controller = new SuffixMapTabController();
-        $this->assertTrue(method_exists($controller, 'getPkField'));
-        $this->assertTrue(method_exists($controller, 'getFieldMetadata'));
-        $this->assertTrue(method_exists($controller, 'listRows'));
-        $this->assertTrue(method_exists($controller, 'countRows'));
-        $this->assertTrue(method_exists($controller, 'findRecord'));
-        $this->assertTrue(method_exists($controller, 'createRecord'));
-        $this->assertTrue(method_exists($controller, 'updateRecord'));
-        $this->assertTrue(method_exists($controller, 'deleteRecord'));
+        $this->assertTrue(method_exists($this->controller, 'getPkField'));
+        $this->assertTrue(method_exists($this->controller, 'getFieldMetadata'));
+        $this->assertTrue(method_exists($this->controller, 'listRows'));
+        $this->assertTrue(method_exists($this->controller, 'countRows'));
+        $this->assertTrue(method_exists($this->controller, 'findRecord'));
+        $this->assertTrue(method_exists($this->controller, 'createRecord'));
+        $this->assertTrue(method_exists($this->controller, 'updateRecord'));
+        $this->assertTrue(method_exists($this->controller, 'deleteRecord'));
+    }
+
+    public function testGetPkFieldReturnsId(): void
+    {
+        $reflection = new \ReflectionMethod($this->controller, 'getPkField');
+        $reflection->setAccessible(true);
+        $this->assertSame('id', $reflection->invoke($this->controller));
+    }
+
+    public function testGetFieldMetadataReturnsExpectedFields(): void
+    {
+        $reflection = new \ReflectionMethod($this->controller, 'getFieldMetadata');
+        $reflection->setAccessible(true);
+        $metadata = $reflection->invoke($this->controller);
+        $this->assertArrayHasKey('labelPlural', $metadata);
+        $this->assertArrayHasKey('fields', $metadata);
+        $fields = $metadata['fields'];
+        $this->assertArrayHasKey('id', $fields);
+        $this->assertArrayHasKey('account_type', $fields);
+        $this->assertArrayHasKey('suffix_alpha', $fields);
+        $this->assertArrayHasKey('suffix_numeric', $fields);
+        $this->assertArrayHasKey('sort_order', $fields);
+        $this->assertArrayHasKey('is_active', $fields);
     }
 }

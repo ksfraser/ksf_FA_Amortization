@@ -180,26 +180,220 @@ class hooks_ksf_FA_Amortization extends hooks
     }
 
     /**
-     * Ensure composer dependencies (vendor/) exist.
+     * GLSUBACCOUNT_CALCULATE responder — calculate a GL sub-account code.
      *
+     * Payload in:  ['main_gl' => string, 'person_code' => string, 'account_type' => string]
+     * Payload out: ['result' => GlSubAccountDto array, 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
      * @return void
+     *
+     * @BABOK Related: FR-AM-009-002 (calculate sub-account code)
      */
-    private function ensure_composer_dependencies() {
-        $module_dir = dirname(__FILE__);
-        $autoload_path = $module_dir . '/vendor/autoload.php';
-        if (file_exists($autoload_path)) {
+    public function GLSUBACCOUNT_CALCULATE(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
             return;
         }
-        $composer_path = $module_dir . '/composer.json';
-        if (!file_exists($composer_path)) {
+        require_once $autoload;
+
+        $mainGl = $data['main_gl'] ?? '';
+        $personCode = $data['person_code'] ?? '';
+        $accountType = $data['account_type'] ?? '';
+
+        if ($mainGl === '' || $personCode === '' || $accountType === '') {
+            $data['error'] = 'main_gl, person_code, and account_type are required';
+            $data['success'] = false;
             return;
         }
-        chdir($module_dir);
-        $output = array();
-        $return_code = 0;
-        exec('composer install --no-interaction --prefer-dist 2>&1', $output, $return_code);
-        if ($return_code !== 0) {
-            error_log('ksf_FA_Amortization: composer install failed: ' . implode("\n", $output));
+
+        try {
+            $service = new \Ksfraser\FrontAccounting\Amortization\Service\FaGlSubAccountService(TB_PREF);
+            $result = $service->calculate($mainGl, $personCode, $accountType);
+            $data['result'] = $result->toArray();
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
         }
+    }
+
+    /**
+     * GLSUBACCOUNT_PEEK responder — peek next GL sub-account instance without persisting.
+     *
+     * Payload in:  ['main_gl' => string, 'person_code' => string, 'account_type' => string]
+     * Payload out: ['result' => GlSubAccountDto array, 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-002 (peek sub-account code)
+     */
+    public function GLSUBACCOUNT_PEEK(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        $mainGl = $data['main_gl'] ?? '';
+        $personCode = $data['person_code'] ?? '';
+        $accountType = $data['account_type'] ?? '';
+
+        if ($mainGl === '' || $personCode === '' || $accountType === '') {
+            $data['error'] = 'main_gl, person_code, and account_type are required';
+            $data['success'] = false;
+            return;
+        }
+
+        try {
+            $service = new \Ksfraser\FrontAccounting\Amortization\Service\FaGlSubAccountService(TB_PREF);
+            $result = $service->peek($mainGl, $personCode, $accountType);
+            $data['result'] = $result->toArray();
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * GLSUBACCOUNT_LIST_SUFFIX_MAP responder — list all active suffix map entries.
+     *
+     * Payload out: ['result' => [GlSuffixMapDto array, ...], 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-003 (suffix mapping alpha vs numeric)
+     */
+    public function GLSUBACCOUNT_LIST_SUFFIX_MAP(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        try {
+            $service = new \Ksfraser\FrontAccounting\Amortization\Service\FaGlSubAccountService(TB_PREF);
+            $map = $service->listSuffixMap();
+            $result = array();
+            foreach ($map as $entry) {
+                $result[] = $entry->toArray();
+            }
+            $data['result'] = $result;
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * SUFFIX_MAP_LIST responder — list all active suffix map entries.
+     *
+     * Payload out: ['result' => [GlSuffixMapDto array, ...], 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-003 (suffix mapping list)
+     */
+    public function SUFFIX_MAP_LIST(&$data, $opts = null) {
+        $this->GLSUBACCOUNT_LIST_SUFFIX_MAP($data, $opts);
+    }
+
+    /**
+     * SUFFIX_MAP_UPDATE responder — upsert a suffix map entry.
+     *
+     * Payload in: ['account_type' => string, 'suffix_alpha' => string|null,
+     *   'suffix_numeric' => int|null, 'sort_order' => int, 'is_active' => bool]
+     * Payload out: ['success' => bool, 'id' => int|null]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     *
+     * @BABOK Related: FR-AM-009-003 (suffix mapping update)
+     */
+    public function SUFFIX_MAP_UPDATE(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        global $db;
+        try {
+            $accountType = $data['account_type'] ?? '';
+            $suffixAlpha = $data['suffix_alpha'] ?? null;
+            $suffixNumeric = isset($data['suffix_numeric']) && $data['suffix_numeric'] !== ''
+                ? (int) $data['suffix_numeric'] : null;
+            $sortOrder = (int) ($data['sort_order'] ?? 0);
+            $isActive = !empty($data['is_active']) ? 1 : 0;
+
+            if ($accountType === '') {
+                $data['error'] = 'account_type is required';
+                $data['success'] = false;
+                return;
+            }
+
+            // Upsert by account_type
+            $existing = $this->findSuffixMapRow($accountType);
+            if ($existing) {
+                db_query("UPDATE " . TB_PREF . "ksf_amortization_gl_suffix_map SET
+                    suffix_alpha = " . db_escape($suffixAlpha) . ",
+                    suffix_numeric = " . ($suffixNumeric !== null ? (int) $suffixNumeric : 'NULL') . ",
+                    sort_order = " . (int) $sortOrder . ",
+                    is_active = " . (int) $isActive . ",
+                    updated_at = NOW()
+                    WHERE account_type = " . db_escape($accountType),
+                    'Could not update suffix map entry');
+                $data['id'] = $existing['id'];
+            } else {
+                db_query("INSERT INTO " . TB_PREF . "ksf_amortization_gl_suffix_map
+                    (account_type, suffix_alpha, suffix_numeric, sort_order, is_active, created_at)
+                    VALUES (
+                        " . db_escape($accountType) . ",
+                        " . db_escape($suffixAlpha) . ",
+                        " . ($suffixNumeric !== null ? (int) $suffixNumeric : 'NULL') . ",
+                        " . (int) $sortOrder . ",
+                        " . (int) $isActive . ",
+                        NOW()
+                    )",
+                    'Could not insert suffix map entry');
+                $data['id'] = (int) db_insert_id($db, TB_PREF . 'ksf_amortization_gl_suffix_map');
+            }
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * Find a suffix map row by account type.
+     *
+     * @param string $accountType
+     * @return array|null
+     */
+    private function findSuffixMapRow(string $accountType) {
+        global $db;
+        $sql = "SELECT id FROM " . TB_PREF . "ksf_amortization_gl_suffix_map
+            WHERE account_type = " . db_escape($accountType) . " LIMIT 1";
+        $res = db_query($sql, 'Could not fetch suffix map row');
+        return $res ? db_fetch_assoc($res) : null;
     }
 }

@@ -46,6 +46,10 @@
         {
             "type": "path",
             "url": "../ksf_FA_Common"
+        },
+        {
+            "type": "path",
+            "url": "../ksf_FA_ManageGL"
         }
     ],
     "extra": {

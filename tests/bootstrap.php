@@ -44,6 +44,9 @@ if (!function_exists('get_pref')) {
         return $prefs[$name] ?? $default;
     }
 }
+if (!defined('TB_PREF')) {
+    define('TB_PREF', '0_');
+}
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
