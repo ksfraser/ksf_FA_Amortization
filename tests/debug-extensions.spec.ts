@@ -8,11 +8,9 @@ test('activate amortization module', async ({ page }) => {
   await page.click('input[type="submit"]');
   await page.waitForTimeout(3000);
 
-  console.log('After login URL:', page.url());
-
   // Navigate to extensions page
   await page.goto('http://192.168.1.88:8090/admin/inst_module.php');
-  await page.waitForTimeout(5000);
+  await page.waitForTimeout(3000);
 
   console.log('URL:', page.url());
   console.log('Title:', await page.title());
@@ -23,23 +21,13 @@ test('activate amortization module', async ({ page }) => {
   // List all checkboxes on the page
   const checkboxes = await page.locator('input[type="checkbox"]').all();
   console.log('Checkbox count:', checkboxes.length);
-  
+
   for (let i = 0; i < checkboxes.length; i++) {
     const cb = checkboxes[i];
     const name = await cb.getAttribute('name');
     const val = await cb.getAttribute('value');
-    const checked = await cb.isChecked();
-    console.log(`Input: name=${name}, type=checkbox, checked=${checked}`);
-  }
-
-  // Find all input elements with names containing amortization
-  const allInputs = await page.locator('input').all();
-  console.log('Total inputs:', allInputs.length);
-  for (const inp of allInputs) {
-    const name = await inp.getAttribute('name');
-    if (name && name.includes('amortization')) {
-      console.log(`Amortization input: name=${name}, type=${await inp.getAttribute('type')}, checked=${await inp.isChecked()}`);
-    }
+    const isChecked = await cb.isChecked();
+    console.log(`Checkbox ${i}: name=${name}, value=${val}, checked=${isChecked}`);
   }
 
   await page.waitForTimeout(5000);
