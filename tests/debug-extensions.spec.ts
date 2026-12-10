@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test('inspect extensions page inputs', async ({ page }) => {
+test('activate amortization module', async ({ page }) => {
   // Login
   await page.goto('http://192.168.1.88:8090/');
   await page.fill('input[name="user_name_entry_field"]', 'admin');
@@ -8,28 +8,38 @@ test('inspect extensions page inputs', async ({ page }) => {
   await page.click('input[type="submit"]');
   await page.waitForTimeout(3000);
 
-  // Go to extensions page
-  await page.goto('http://192.168.1.88:8090/admin/inst_module.php');
-  await page.waitForTimeout(3000);
+  console.log('After login URL:', page.url());
 
-  // Get all form inputs and buttons
-  const allInputs = await page.locator('input').all();
-  console.log('Total inputs:', allInputs.length);
+  // Navigate to extensions page
+  await page.goto('http://192.168.1.88:8090/admin/inst_module.php');
+  await page.waitForTimeout(5000);
+
+  console.log('URL:', page.url());
+  console.log('Title:', await page.title());
+
+  const content = await page.content();
+  console.log('Contains ksf_FA_Amortization:', content.includes('ksf_FA_Amortization'));
+
+  // List all checkboxes on the page
+  const checkboxes = await page.locator('input[type="checkbox"]').all();
+  console.log('Checkbox count:', checkboxes.length);
   
-  for (const inp of allInputs) {
-    const name = await inp.getAttribute('name');
-    const type = await inp.getAttribute('type');
-    const value = await inp.getAttribute('value');
-    const isChecked = await inp.isChecked();
-    console.log(`Input: name=${name}, type=${type}, value=${value}, checked=${isChecked}`);
+  for (let i = 0; i < checkboxes.length; i++) {
+    const cb = checkboxes[i];
+    const name = await cb.getAttribute('name');
+    const val = await cb.getAttribute('value');
+    const checked = await cb.isChecked();
+    console.log(`Input: name=${name}, type=checkbox, checked=${checked}`);
   }
 
-  // Also check buttons
-  const buttons = await page.locator('button').all();
-  console.log('Button count:', buttons.length);
-  for (const btn of buttons) {
-    const text = await btn.textContent();
-    console.log(`Button text: ${text}`);
+  // Find all input elements with names containing amortization
+  const allInputs = await page.locator('input').all();
+  console.log('Total inputs:', allInputs.length);
+  for (const inp of allInputs) {
+    const name = await inp.getAttribute('name');
+    if (name && name.includes('amortization')) {
+      console.log(`Amortization input: name=${name}, type=${await inp.getAttribute('type')}, checked=${await inp.isChecked()}`);
+    }
   }
 
   await page.waitForTimeout(5000);

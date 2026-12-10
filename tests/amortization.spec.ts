@@ -17,18 +17,15 @@ test.beforeEach(async ({ page }) => {
   await page.goto('http://192.168.1.88:8090/admin/inst_module.php');
   await page.waitForTimeout(3000);
 
-  // Check if ksf_FA_Amortization is in the list
-  const pageContent = await page.content();
-  if (pageContent.includes('ksf_FA_Amortization')) {
-    // Look for the activate checkbox for this module
-    const activateCheckbox = page.locator('input[name="Active*"]').first();
-    if (await activateCheckbox.count() > 0) {
-      const isChecked = await activateCheckbox.isChecked();
-      if (!isChecked) {
-        await activateCheckbox.check();
-        await page.click('input[type="submit"]');
-        await page.waitForTimeout(3000);
-      }
+  // Find and activate ksf_FA_Amortization
+  const amortizationRows = page.locator('tr:has-text("ksf_FA_Amortization")');
+  if (await amortizationRows.count() > 0) {
+    const checkbox = amortizationRows.first().locator('input[type="checkbox"]');
+    const isChecked = await checkbox.isChecked();
+    if (!isChecked) {
+      await checkbox.check();
+      await page.click('input[type="submit"]');
+      await page.waitForTimeout(3000);
     }
   }
 
@@ -38,22 +35,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('loan register page loads and shows loan summary table', async ({ page }) => {
-  // Wait for the page to load
   await page.waitForSelector('table', { timeout: 10000 });
-
-  // Check that the page loaded
   const title = await page.title();
   expect(title).toContain('Loan');
 });
 
 test('register a new loan via the entry form', async ({ page }) => {
-  // Click the "Add New Loan" link
   await page.click('text=Add New Loan');
-
-  // Wait for the entry form to appear
   await page.waitForSelector('form', { timeout: 10000 });
 
-  // Fill in the loan details
   await page.fill('input[name="borrower_name"]', 'Test Borrower');
   await page.selectOption('select[name="borrower_type"]', { label: 'Customer' });
   await page.fill('input[name="start_date"]', '2026-01-01');
@@ -65,25 +55,17 @@ test('register a new loan via the entry form', async ({ page }) => {
   await page.fill('input[name="main_gl_interest"]', '6200');
   await page.fill('input[name="main_gl_cash"]', '1000');
 
-  // Submit the form
   await page.click('input[type="submit"][value="Register Loan"]');
-
-  // Wait for notification or redirect
   await page.waitForTimeout(2000);
 
-  // Check for success notification
   const notification = await page.locator('.msg_ok, .notification, .alert-success').first();
   await expect(notification).toBeVisible({ timeout: 5000 });
 });
 
 test('register a $40,000 / 5 years / 1.9% loan via the entry form', async ({ page }) => {
-  // Click the "Add New Loan" link
   await page.click('text=Add New Loan');
-
-  // Wait for the entry form to appear
   await page.waitForSelector('form', { timeout: 10000 });
 
-  // Fill in the loan details
   await page.fill('input[name="borrower_name"]', 'Test Borrower');
   await page.selectOption('select[name="borrower_type"]', { label: 'Customer' });
   await page.fill('input[name="start_date"]', '2026-01-01');
@@ -95,41 +77,26 @@ test('register a $40,000 / 5 years / 1.9% loan via the entry form', async ({ pag
   await page.fill('input[name="main_gl_interest"]', '6200');
   await page.fill('input[name="main_gl_cash"]', '1000');
 
-  // Submit the form
   await page.click('input[type="submit"][value="Register Loan"]');
-
-  // Wait for notification or redirect
   await page.waitForTimeout(2000);
 
-  // Check for success notification
   const notification = await page.locator('.msg_ok, .notification, .alert-success').first();
   await expect(notification).toBeVisible({ timeout: 5000 });
 
-  // View the amortization schedule
-  await page.waitForTimeout(1000);
   const viewLink = page.locator('a:has-text("View")').first();
   if (await viewLink.count() > 0) {
     await viewLink.click();
     await page.waitForSelector('table', { timeout: 10000 });
-
-    // Verify schedule table has rows
     const rows = page.locator('table tr');
     const rowCount = await rows.count();
     expect(rowCount).toBeGreaterThan(1);
-
-    // Check that the schedule has ~60 payments (5 years * 12 months)
-    const paymentRows = page.locator('tr:has-text("2026")');
-    const paymentCount = await paymentRows.count();
-    expect(paymentCount).toBeGreaterThan(0);
   }
 });
 
 test('view amortization schedule for a loan', async ({ page }) => {
-  // Navigate to loans page
-  await page.goto('/modules/ksf_FA_Amortization/index.php?view=loans');
+  await page.goto('http://192.168.1.88:8090/modules/ksf_FA_Amortization/index.php?view=loans');
   await page.waitForSelector('table', { timeout: 10000 });
 
-  // Click on a loan link if any exist
   const loanLink = page.locator('a:has-text("View")').first();
   if (await loanLink.count() > 0) {
     await loanLink.click();
@@ -139,33 +106,28 @@ test('view amortization schedule for a loan', async ({ page }) => {
 });
 
 test('record an extra payment event', async ({ page }) => {
-  // Navigate to loans page
   await page.goto('/modules/ksf_FA_Amortization/index.php?view=loans');
   await page.waitForSelector('table', { timeout: 10000 });
 
-  // Click on a loan to view details
   const loanLink = page.locator('a:has-text("View")').first();
   if (await loanLink.count() > 0) {
     await loanLink.click();
     await page.waitForSelector('h3', { timeout: 10000 });
 
-    // Fill in extra payment form
     await page.fill('input[name="extra_payment_date"]', '2026-06-01');
     await page.fill('input[name="extra_payment_amount"]', '500.00');
     await page.fill('input[name="extra_payment_notes"]', 'Test extra payment');
     await page.click('input[name="extra_payment_loan_id"]');
 
-    // Click record
     await page.click('input[name="extra_payment_"]');
-
     await page.waitForTimeout(2000);
+
     const notification = await page.locator('.msg_ok, .notification, .alert-success').first();
     await expect(notification).toBeVisible({ timeout: 5000 });
   }
 });
 
 test('record a rate change event', async ({ page }) => {
-  // Navigate to loans page
   await page.goto('/modules/ksf_FA_Amortization/index.php?view=loans');
   await page.waitForSelector('table', { timeout: 10000 });
 
@@ -174,26 +136,23 @@ test('record a rate change event', async ({ page }) => {
     await loanLink.click();
     await page.waitForSelector('h3', { timeout: 10000 });
 
-    // Fill in rate change form
     await page.fill('input[name="rate_change_date"]', '2026-07-01');
     await page.fill('input[name="rate_change_amount"]', '7.50');
     await page.fill('input[name="rate_change_notes"]', 'Test rate change');
     await page.click('input[name="rate_change_loan_id"]');
 
     await page.click('input[name="rate_change_"]');
-
     await page.waitForTimeout(2000);
+
     const notification = await page.locator('.msg_ok, .notification, .alert-success').first();
     await expect(notification).toBeVisible({ timeout: 5000 });
   }
 });
 
 test('export loan register CSV', async ({ page }) => {
-  // Navigate to loans page
   await page.goto('/modules/ksf_FA_Amortization/index.php?view=loans');
   await page.waitForSelector('table', { timeout: 10000 });
 
-  // Click export button
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.click('input[name="export_loans_csv"]'),

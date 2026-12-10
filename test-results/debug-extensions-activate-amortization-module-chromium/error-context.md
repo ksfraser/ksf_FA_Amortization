@@ -1,0 +1,985 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: debug-extensions.spec.ts >> activate amortization module
+- Location: tests/debug-extensions.spec.ts:3:1
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+```
+Error: page.waitForTimeout: Test timeout of 30000ms exceeded.
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=f2e1]:
+  - table [ref=f2e2]:
+    - rowgroup [ref=f2e3]:
+      - row [ref=f2e4]:
+        - cell [ref=f2e5]:
+          - table [ref=f2e6]:
+            - rowgroup [ref=f2e7]:
+              - row [ref=f2e8]:
+                - cell [ref=f2e9]:
+                  - table [ref=f2e10]:
+                    - rowgroup [ref=f2e11]:
+                      - row [ref=f2e12]:
+                        - cell [ref=f2e13]:
+                          - table [ref=f2e14]:
+                            - rowgroup [ref=f2e15]:
+                              - row [ref=f2e16]:
+                                - cell [ref=f2e17]:
+                                  - generic [ref=f2e18]:
+                                    - link "Sales" [ref=f2e19] [cursor=pointer]:
+                                      - /url: ../index.php?application=orders
+                                    - link "Purchases" [ref=f2e20] [cursor=pointer]:
+                                      - /url: ../index.php?application=AP
+                                    - link "Items and Inventory" [ref=f2e21] [cursor=pointer]:
+                                      - /url: ../index.php?application=stock
+                                    - link "Manufacturing" [ref=f2e22] [cursor=pointer]:
+                                      - /url: ../index.php?application=manuf
+                                    - link "Fixed Assets" [ref=f2e23] [cursor=pointer]:
+                                      - /url: ../index.php?application=assets
+                                    - link "Dimensions" [ref=f2e24] [cursor=pointer]:
+                                      - /url: ../index.php?application=proj
+                                    - link "Banking and General Ledger" [ref=f2e25] [cursor=pointer]:
+                                      - /url: ../index.php?application=GL
+                                    - link "HRM" [ref=f2e26] [cursor=pointer]:
+                                      - /url: ../index.php?application=HRM
+                                    - link "CRM" [ref=f2e27] [cursor=pointer]:
+                                      - /url: ../index.php?application=CRM
+                                    - link [ref=f2e28] [cursor=pointer]:
+                                      - /url: ../index.php?application=
+                                    - link "E-Mail" [ref=f2e29] [cursor=pointer]:
+                                      - /url: ../index.php?application=Email
+                                    - link "Project Management" [ref=f2e30] [cursor=pointer]:
+                                      - /url: ../index.php?application=Project Management
+                                    - link "Invoice Allocation" [ref=f2e31] [cursor=pointer]:
+                                      - /url: ../index.php?application=InvoiceAlloc
+                                    - link "Setup" [ref=f2e32] [cursor=pointer]:
+                                      - /url: ../index.php?application=system
+                          - table [ref=f2e33]:
+                            - rowgroup [ref=f2e34]:
+                              - row [ref=f2e35]:
+                                - cell "ksf_fa | 192.168.1.88 | Administrator" [ref=f2e36]
+                                - cell [ref=f2e37]
+                                - cell [ref=f2e38]:
+                                  - link [ref=f2e39] [cursor=pointer]:
+                                    - /url: ../admin/dashboard.php?sel_app=orders
+                                    - img "Dashboard" [ref=f2e40]
+                                    - text: Dashboard
+                                  - link [ref=f2e41] [cursor=pointer]:
+                                    - /url: ../admin/display_prefs.php?
+                                    - img "Preferences" [ref=f2e42]
+                                    - text: Preferences
+                                  - link [ref=f2e43] [cursor=pointer]:
+                                    - /url: ../admin/change_current_user_password.php?selected_id=admin
+                                    - img "Change Password" [ref=f2e44]
+                                    - text: Change password
+                                  - link [ref=f2e45] [cursor=pointer]:
+                                    - /url: http://frontaccounting.com/fawiki/index.php?n=Help.InstallActivateExtensions&ctxhelp=1&lang=C
+                                    - img "Help" [ref=f2e46]
+                                    - text: Help
+                                  - link [ref=f2e47] [cursor=pointer]:
+                                    - /url: ../access/logout.php?
+                                    - img "Logout" [ref=f2e48]
+                                    - text: Logout
+                              - row [ref=f2e49]:
+                                - cell [ref=f2e50]
+                  - table [ref=f2e52]:
+                    - rowgroup [ref=f2e53]:
+                      - row [ref=f2e54]:
+                        - cell "Install/Activate extensions" [ref=f2e55]
+                        - cell [ref=f2e56]
+                  - generic [ref=f2e57]: Cannot download repo index file.
+                  - generic [ref=f2e59]:
+                    - generic [ref=f2e60]:
+                      - generic [ref=f2e61]:
+                        - text: "Extensions:"
+                        - combobox [active] [ref=f2e63]:
+                          - option "Available and/or installed" [selected]
+                          - option "Activated for 'ksf_fa'"
+                      - table [ref=f2e66]:
+                        - rowgroup [ref=f2e67]:
+                          - row [ref=f2e68]:
+                            - cell "Extension" [ref=f2e69]
+                            - cell "Modules provided" [ref=f2e70]
+                            - cell "Options provided" [ref=f2e71]
+                            - cell "Installed" [ref=f2e72]
+                            - cell "Available" [ref=f2e73]
+                            - cell [ref=f2e74]
+                            - cell [ref=f2e75]
+                          - row [ref=f2e76]:
+                            - cell "FA_ProductAttributes" [ref=f2e77]
+                            - cell [ref=f2e78]
+                            - cell [ref=f2e79]
+                            - cell "Unknown" [ref=f2e80]
+                            - cell "Unknown" [ref=f2e81]
+                            - cell [ref=f2e82]
+                            - cell [ref=f2e83]:
+                              - button "Delete" [ref=f2e84] [cursor=pointer]
+                          - row [ref=f2e86]:
+                            - cell "bank_import" [ref=f2e87]
+                            - cell [ref=f2e88]
+                            - cell [ref=f2e89]
+                            - cell "None" [ref=f2e90]
+                            - cell "Unknown" [ref=f2e91]
+                            - cell [ref=f2e92]:
+                              - button "Install third-party extension." [ref=f2e93] [cursor=pointer]
+                            - cell [ref=f2e95]
+                          - row [ref=f2e96]:
+                            - cell "ksf_FA_API" [ref=f2e97]
+                            - cell [ref=f2e98]
+                            - cell [ref=f2e99]
+                            - cell "None" [ref=f2e100]
+                            - cell "Unknown" [ref=f2e101]
+                            - cell [ref=f2e102]:
+                              - button "Install third-party extension." [ref=f2e103] [cursor=pointer]
+                            - cell [ref=f2e105]
+                          - row [ref=f2e106]:
+                            - cell "ksf_FA_Amortization" [ref=f2e107]
+                            - cell [ref=f2e108]
+                            - cell [ref=f2e109]
+                            - cell "Unknown" [ref=f2e110]
+                            - cell "Unknown" [ref=f2e111]
+                            - cell [ref=f2e112]
+                            - cell [ref=f2e113]:
+                              - button "Delete" [ref=f2e114] [cursor=pointer]
+                          - row [ref=f2e116]:
+                            - cell "ksf_FA_Assets" [ref=f2e117]
+                            - cell [ref=f2e118]
+                            - cell [ref=f2e119]
+                            - cell "None" [ref=f2e120]
+                            - cell "Unknown" [ref=f2e121]
+                            - cell [ref=f2e122]:
+                              - button "Install third-party extension." [ref=f2e123] [cursor=pointer]
+                            - cell [ref=f2e125]
+                          - row [ref=f2e126]:
+                            - cell "ksf_FA_AsteriskPBX" [ref=f2e127]
+                            - cell [ref=f2e128]
+                            - cell [ref=f2e129]
+                            - cell "None" [ref=f2e130]
+                            - cell "Unknown" [ref=f2e131]
+                            - cell [ref=f2e132]:
+                              - button "Install third-party extension." [ref=f2e133] [cursor=pointer]
+                            - cell [ref=f2e135]
+                          - row [ref=f2e136]:
+                            - cell "ksf_FA_Attachments" [ref=f2e137]
+                            - cell [ref=f2e138]
+                            - cell [ref=f2e139]
+                            - cell "Unknown" [ref=f2e140]
+                            - cell "Unknown" [ref=f2e141]
+                            - cell [ref=f2e142]
+                            - cell [ref=f2e143]:
+                              - button "Delete" [ref=f2e144] [cursor=pointer]
+                          - row [ref=f2e146]:
+                            - cell "ksf_FA_CRM" [ref=f2e147]
+                            - cell [ref=f2e148]
+                            - cell [ref=f2e149]
+                            - cell "Unknown" [ref=f2e150]
+                            - cell "Unknown" [ref=f2e151]
+                            - cell [ref=f2e152]
+                            - cell [ref=f2e153]:
+                              - button "Delete" [ref=f2e154] [cursor=pointer]
+                          - row [ref=f2e156]:
+                            - cell "ksf_FA_CRM_Activity" [ref=f2e157]
+                            - cell [ref=f2e158]
+                            - cell [ref=f2e159]
+                            - cell "Unknown" [ref=f2e160]
+                            - cell "Unknown" [ref=f2e161]
+                            - cell [ref=f2e162]
+                            - cell [ref=f2e163]:
+                              - button "Delete" [ref=f2e164] [cursor=pointer]
+                          - row [ref=f2e166]:
+                            - cell "ksf_FA_CRM_Communications" [ref=f2e167]
+                            - cell [ref=f2e168]
+                            - cell [ref=f2e169]
+                            - cell "Unknown" [ref=f2e170]
+                            - cell "Unknown" [ref=f2e171]
+                            - cell [ref=f2e172]
+                            - cell [ref=f2e173]:
+                              - button "Delete" [ref=f2e174] [cursor=pointer]
+                          - row [ref=f2e176]:
+                            - cell "ksf_FA_CRM_Contracts" [ref=f2e177]
+                            - cell [ref=f2e178]
+                            - cell [ref=f2e179]
+                            - cell "Unknown" [ref=f2e180]
+                            - cell "Unknown" [ref=f2e181]
+                            - cell [ref=f2e182]
+                            - cell [ref=f2e183]:
+                              - button "Delete" [ref=f2e184] [cursor=pointer]
+                          - row [ref=f2e186]:
+                            - cell "ksf_FA_CRM_CustomerTypes" [ref=f2e187]
+                            - cell [ref=f2e188]
+                            - cell [ref=f2e189]
+                            - cell "Unknown" [ref=f2e190]
+                            - cell "Unknown" [ref=f2e191]
+                            - cell [ref=f2e192]
+                            - cell [ref=f2e193]:
+                              - button "Delete" [ref=f2e194] [cursor=pointer]
+                          - row [ref=f2e196]:
+                            - cell "ksf_FA_CRM_Dashboard" [ref=f2e197]
+                            - cell [ref=f2e198]
+                            - cell [ref=f2e199]
+                            - cell "Unknown" [ref=f2e200]
+                            - cell "Unknown" [ref=f2e201]
+                            - cell [ref=f2e202]
+                            - cell [ref=f2e203]:
+                              - button "Delete" [ref=f2e204] [cursor=pointer]
+                          - row [ref=f2e206]:
+                            - cell "ksf_FA_CRM_Email" [ref=f2e207]
+                            - cell [ref=f2e208]
+                            - cell [ref=f2e209]
+                            - cell "Unknown" [ref=f2e210]
+                            - cell "Unknown" [ref=f2e211]
+                            - cell [ref=f2e212]
+                            - cell [ref=f2e213]:
+                              - button "Delete" [ref=f2e214] [cursor=pointer]
+                          - row [ref=f2e216]:
+                            - cell "ksf_FA_CRM_Helpdesk" [ref=f2e217]
+                            - cell [ref=f2e218]
+                            - cell [ref=f2e219]
+                            - cell "Unknown" [ref=f2e220]
+                            - cell "Unknown" [ref=f2e221]
+                            - cell [ref=f2e222]
+                            - cell [ref=f2e223]:
+                              - button "Delete" [ref=f2e224] [cursor=pointer]
+                          - row [ref=f2e226]:
+                            - cell "ksf_FA_CRM_Leads" [ref=f2e227]
+                            - cell [ref=f2e228]
+                            - cell [ref=f2e229]
+                            - cell "Unknown" [ref=f2e230]
+                            - cell "Unknown" [ref=f2e231]
+                            - cell [ref=f2e232]
+                            - cell [ref=f2e233]:
+                              - button "Delete" [ref=f2e234] [cursor=pointer]
+                          - row [ref=f2e236]:
+                            - cell "ksf_FA_CRM_Marketing" [ref=f2e237]
+                            - cell [ref=f2e238]
+                            - cell [ref=f2e239]
+                            - cell "Unknown" [ref=f2e240]
+                            - cell "Unknown" [ref=f2e241]
+                            - cell [ref=f2e242]
+                            - cell [ref=f2e243]:
+                              - button "Delete" [ref=f2e244] [cursor=pointer]
+                          - row [ref=f2e246]:
+                            - cell "ksf_FA_CRM_Meetings" [ref=f2e247]
+                            - cell [ref=f2e248]
+                            - cell [ref=f2e249]
+                            - cell "Unknown" [ref=f2e250]
+                            - cell "Unknown" [ref=f2e251]
+                            - cell [ref=f2e252]
+                            - cell [ref=f2e253]:
+                              - button "Delete" [ref=f2e254] [cursor=pointer]
+                          - row [ref=f2e256]:
+                            - cell "ksf_FA_CRM_Opportunities" [ref=f2e257]
+                            - cell [ref=f2e258]
+                            - cell [ref=f2e259]
+                            - cell "Unknown" [ref=f2e260]
+                            - cell "Unknown" [ref=f2e261]
+                            - cell [ref=f2e262]
+                            - cell [ref=f2e263]:
+                              - button "Delete" [ref=f2e264] [cursor=pointer]
+                          - row [ref=f2e266]:
+                            - cell "ksf_FA_CRM_Quotes" [ref=f2e267]
+                            - cell [ref=f2e268]
+                            - cell [ref=f2e269]
+                            - cell "Unknown" [ref=f2e270]
+                            - cell "Unknown" [ref=f2e271]
+                            - cell [ref=f2e272]
+                            - cell [ref=f2e273]:
+                              - button "Delete" [ref=f2e274] [cursor=pointer]
+                          - row [ref=f2e276]:
+                            - cell "ksf_FA_CRM_Realms" [ref=f2e277]
+                            - cell [ref=f2e278]
+                            - cell [ref=f2e279]
+                            - cell "Unknown" [ref=f2e280]
+                            - cell "Unknown" [ref=f2e281]
+                            - cell [ref=f2e282]
+                            - cell [ref=f2e283]:
+                              - button "Delete" [ref=f2e284] [cursor=pointer]
+                          - row [ref=f2e286]:
+                            - cell "ksf_FA_CRM_Tags" [ref=f2e287]
+                            - cell [ref=f2e288]
+                            - cell [ref=f2e289]
+                            - cell "Unknown" [ref=f2e290]
+                            - cell "Unknown" [ref=f2e291]
+                            - cell [ref=f2e292]
+                            - cell [ref=f2e293]:
+                              - button "Delete" [ref=f2e294] [cursor=pointer]
+                          - row [ref=f2e296]:
+                            - cell "ksf_FA_CRM_Territories" [ref=f2e297]
+                            - cell [ref=f2e298]
+                            - cell [ref=f2e299]
+                            - cell "Unknown" [ref=f2e300]
+                            - cell "Unknown" [ref=f2e301]
+                            - cell [ref=f2e302]
+                            - cell [ref=f2e303]:
+                              - button "Delete" [ref=f2e304] [cursor=pointer]
+                          - row [ref=f2e306]:
+                            - cell "ksf_FA_Calendar" [ref=f2e307]
+                            - cell [ref=f2e308]
+                            - cell [ref=f2e309]
+                            - cell "Unknown" [ref=f2e310]
+                            - cell "Unknown" [ref=f2e311]
+                            - cell [ref=f2e312]
+                            - cell [ref=f2e313]:
+                              - button "Delete" [ref=f2e314] [cursor=pointer]
+                          - row [ref=f2e316]:
+                            - cell "ksf_FA_Calendar_Webcal" [ref=f2e317]
+                            - cell [ref=f2e318]
+                            - cell [ref=f2e319]
+                            - cell "Unknown" [ref=f2e320]
+                            - cell "Unknown" [ref=f2e321]
+                            - cell [ref=f2e322]
+                            - cell [ref=f2e323]:
+                              - button "Delete" [ref=f2e324] [cursor=pointer]
+                          - row [ref=f2e326]:
+                            - cell "ksf_FA_Common" [ref=f2e327]
+                            - cell [ref=f2e328]
+                            - cell [ref=f2e329]
+                            - cell "None" [ref=f2e330]
+                            - cell "Unknown" [ref=f2e331]
+                            - cell [ref=f2e332]:
+                              - button "Install third-party extension." [ref=f2e333] [cursor=pointer]
+                            - cell [ref=f2e335]
+                          - row [ref=f2e336]:
+                            - cell "ksf_FA_Contact" [ref=f2e337]
+                            - cell [ref=f2e338]
+                            - cell [ref=f2e339]
+                            - cell "Unknown" [ref=f2e340]
+                            - cell "Unknown" [ref=f2e341]
+                            - cell [ref=f2e342]
+                            - cell [ref=f2e343]:
+                              - button "Delete" [ref=f2e344] [cursor=pointer]
+                          - row [ref=f2e346]:
+                            - cell "ksf_FA_Contacts" [ref=f2e347]
+                            - cell [ref=f2e348]
+                            - cell [ref=f2e349]
+                            - cell "Unknown" [ref=f2e350]
+                            - cell "Unknown" [ref=f2e351]
+                            - cell [ref=f2e352]
+                            - cell [ref=f2e353]:
+                              - button "Delete" [ref=f2e354] [cursor=pointer]
+                          - row [ref=f2e356]:
+                            - cell "ksf_FA_Coupons" [ref=f2e357]
+                            - cell [ref=f2e358]
+                            - cell [ref=f2e359]
+                            - cell "Unknown" [ref=f2e360]
+                            - cell "Unknown" [ref=f2e361]
+                            - cell [ref=f2e362]
+                            - cell [ref=f2e363]:
+                              - button "Delete" [ref=f2e364] [cursor=pointer]
+                          - row [ref=f2e366]:
+                            - cell [ref=f2e367]
+                            - cell [ref=f2e368]
+                            - cell [ref=f2e369]
+                            - cell "None" [ref=f2e370]
+                            - cell "Unknown" [ref=f2e371]
+                            - cell [ref=f2e372]
+                            - cell [ref=f2e373]
+                          - row [ref=f2e374]:
+                            - cell "ksf_FA_DataIntegrity" [ref=f2e375]
+                            - cell [ref=f2e376]
+                            - cell [ref=f2e377]
+                            - cell "Unknown" [ref=f2e378]
+                            - cell "Unknown" [ref=f2e379]
+                            - cell [ref=f2e380]
+                            - cell [ref=f2e381]:
+                              - button "Delete" [ref=f2e382] [cursor=pointer]
+                          - row [ref=f2e384]:
+                            - cell "ksf_FA_Documents" [ref=f2e385]
+                            - cell [ref=f2e386]
+                            - cell [ref=f2e387]
+                            - cell "None" [ref=f2e388]
+                            - cell "Unknown" [ref=f2e389]
+                            - cell [ref=f2e390]:
+                              - button "Install third-party extension." [ref=f2e391] [cursor=pointer]
+                            - cell [ref=f2e393]
+                          - row [ref=f2e394]:
+                            - cell "ksf_FA_DynamicPricing" [ref=f2e395]
+                            - cell [ref=f2e396]
+                            - cell [ref=f2e397]
+                            - cell "Unknown" [ref=f2e398]
+                            - cell "Unknown" [ref=f2e399]
+                            - cell [ref=f2e400]
+                            - cell [ref=f2e401]:
+                              - button "Delete" [ref=f2e402] [cursor=pointer]
+                          - row [ref=f2e404]:
+                            - cell "ksf_FA_EmailManager" [ref=f2e405]
+                            - cell [ref=f2e406]
+                            - cell [ref=f2e407]
+                            - cell "Unknown" [ref=f2e408]
+                            - cell "Unknown" [ref=f2e409]
+                            - cell [ref=f2e410]
+                            - cell [ref=f2e411]:
+                              - button "Delete" [ref=f2e412] [cursor=pointer]
+                          - row [ref=f2e414]:
+                            - cell "ksf_FA_ExpenseReport" [ref=f2e415]
+                            - cell [ref=f2e416]
+                            - cell [ref=f2e417]
+                            - cell "Unknown" [ref=f2e418]
+                            - cell "Unknown" [ref=f2e419]
+                            - cell [ref=f2e420]
+                            - cell [ref=f2e421]:
+                              - button "Delete" [ref=f2e422] [cursor=pointer]
+                          - row [ref=f2e424]:
+                            - cell "ksf_FA_Fleet" [ref=f2e425]
+                            - cell [ref=f2e426]
+                            - cell [ref=f2e427]
+                            - cell "Unknown" [ref=f2e428]
+                            - cell "Unknown" [ref=f2e429]
+                            - cell [ref=f2e430]
+                            - cell [ref=f2e431]:
+                              - button "Delete" [ref=f2e432] [cursor=pointer]
+                          - row [ref=f2e434]:
+                            - cell [ref=f2e435]
+                            - cell [ref=f2e436]
+                            - cell [ref=f2e437]
+                            - cell "None" [ref=f2e438]
+                            - cell "Unknown" [ref=f2e439]
+                            - cell [ref=f2e440]
+                            - cell [ref=f2e441]
+                          - row [ref=f2e442]:
+                            - cell "ksf_FA_Forms" [ref=f2e443]
+                            - cell [ref=f2e444]
+                            - cell [ref=f2e445]
+                            - cell "Unknown" [ref=f2e446]
+                            - cell "Unknown" [ref=f2e447]
+                            - cell [ref=f2e448]
+                            - cell [ref=f2e449]:
+                              - button "Delete" [ref=f2e450] [cursor=pointer]
+                          - row [ref=f2e452]:
+                            - cell "ksf_FA_GPG" [ref=f2e453]
+                            - cell [ref=f2e454]
+                            - cell [ref=f2e455]
+                            - cell "Unknown" [ref=f2e456]
+                            - cell "Unknown" [ref=f2e457]
+                            - cell [ref=f2e458]
+                            - cell [ref=f2e459]:
+                              - button "Delete" [ref=f2e460] [cursor=pointer]
+                          - row [ref=f2e462]:
+                            - cell "ksf_FA_HRM" [ref=f2e463]
+                            - cell [ref=f2e464]
+                            - cell [ref=f2e465]
+                            - cell "Unknown" [ref=f2e466]
+                            - cell "Unknown" [ref=f2e467]
+                            - cell [ref=f2e468]
+                            - cell [ref=f2e469]:
+                              - button "Delete" [ref=f2e470] [cursor=pointer]
+                          - row [ref=f2e472]:
+                            - cell "ksf_FA_HRM_Contracts" [ref=f2e473]
+                            - cell [ref=f2e474]
+                            - cell [ref=f2e475]
+                            - cell "Unknown" [ref=f2e476]
+                            - cell "Unknown" [ref=f2e477]
+                            - cell [ref=f2e478]
+                            - cell [ref=f2e479]:
+                              - button "Delete" [ref=f2e480] [cursor=pointer]
+                          - row [ref=f2e482]:
+                            - cell "ksf_FA_HRM_Employee" [ref=f2e483]
+                            - cell [ref=f2e484]
+                            - cell [ref=f2e485]
+                            - cell "Unknown" [ref=f2e486]
+                            - cell "Unknown" [ref=f2e487]
+                            - cell [ref=f2e488]
+                            - cell [ref=f2e489]:
+                              - button "Delete" [ref=f2e490] [cursor=pointer]
+                          - row [ref=f2e492]:
+                            - cell "ksf_FA_HRM_Onboarding" [ref=f2e493]
+                            - cell [ref=f2e494]
+                            - cell [ref=f2e495]
+                            - cell "Unknown" [ref=f2e496]
+                            - cell "Unknown" [ref=f2e497]
+                            - cell [ref=f2e498]
+                            - cell [ref=f2e499]:
+                              - button "Delete" [ref=f2e500] [cursor=pointer]
+                          - row [ref=f2e502]:
+                            - cell "ksf_FA_HRM_Performance" [ref=f2e503]
+                            - cell [ref=f2e504]
+                            - cell [ref=f2e505]
+                            - cell "Unknown" [ref=f2e506]
+                            - cell "Unknown" [ref=f2e507]
+                            - cell [ref=f2e508]
+                            - cell [ref=f2e509]:
+                              - button "Delete" [ref=f2e510] [cursor=pointer]
+                          - row [ref=f2e512]:
+                            - cell "ksf_FA_HRM_TimeTrackingPayrollIntegration" [ref=f2e513]
+                            - cell [ref=f2e514]
+                            - cell [ref=f2e515]
+                            - cell "Unknown" [ref=f2e516]
+                            - cell "Unknown" [ref=f2e517]
+                            - cell [ref=f2e518]
+                            - cell [ref=f2e519]:
+                              - button "Delete" [ref=f2e520] [cursor=pointer]
+                          - row [ref=f2e522]:
+                            - cell "ksf_FA_HRM_Training" [ref=f2e523]
+                            - cell [ref=f2e524]
+                            - cell [ref=f2e525]
+                            - cell "Unknown" [ref=f2e526]
+                            - cell "Unknown" [ref=f2e527]
+                            - cell [ref=f2e528]
+                            - cell [ref=f2e529]:
+                              - button "Delete" [ref=f2e530] [cursor=pointer]
+                          - row [ref=f2e532]:
+                            - cell "ksf_FA_ImportMarketplace" [ref=f2e533]
+                            - cell [ref=f2e534]
+                            - cell [ref=f2e535]
+                            - cell "None" [ref=f2e536]
+                            - cell "Unknown" [ref=f2e537]
+                            - cell [ref=f2e538]:
+                              - button "Install third-party extension." [ref=f2e539] [cursor=pointer]
+                            - cell [ref=f2e541]
+                          - row [ref=f2e542]:
+                            - cell "ksf_FA_ImportStagingProcessing" [ref=f2e543]
+                            - cell [ref=f2e544]
+                            - cell [ref=f2e545]
+                            - cell "Unknown" [ref=f2e546]
+                            - cell "Unknown" [ref=f2e547]
+                            - cell [ref=f2e548]
+                            - cell [ref=f2e549]:
+                              - button "Delete" [ref=f2e550] [cursor=pointer]
+                          - row [ref=f2e552]:
+                            - cell "ksf_FA_Investments" [ref=f2e553]
+                            - cell [ref=f2e554]
+                            - cell [ref=f2e555]
+                            - cell "Unknown" [ref=f2e556]
+                            - cell "Unknown" [ref=f2e557]
+                            - cell [ref=f2e558]
+                            - cell [ref=f2e559]:
+                              - button "Delete" [ref=f2e560] [cursor=pointer]
+                          - row [ref=f2e562]:
+                            - cell "ksf_FA_InvoiceAllocation" [ref=f2e563]
+                            - cell [ref=f2e564]
+                            - cell [ref=f2e565]
+                            - cell "Unknown" [ref=f2e566]
+                            - cell "Unknown" [ref=f2e567]
+                            - cell [ref=f2e568]
+                            - cell [ref=f2e569]:
+                              - button "Delete" [ref=f2e570] [cursor=pointer]
+                          - row [ref=f2e572]:
+                            - cell "ksf_FA_JobDescriptions" [ref=f2e573]
+                            - cell [ref=f2e574]
+                            - cell [ref=f2e575]
+                            - cell "Unknown" [ref=f2e576]
+                            - cell "Unknown" [ref=f2e577]
+                            - cell [ref=f2e578]
+                            - cell [ref=f2e579]:
+                              - button "Delete" [ref=f2e580] [cursor=pointer]
+                          - row [ref=f2e582]:
+                            - cell "ksf_FA_KnowledgeBase" [ref=f2e583]
+                            - cell [ref=f2e584]
+                            - cell [ref=f2e585]
+                            - cell "Unknown" [ref=f2e586]
+                            - cell "Unknown" [ref=f2e587]
+                            - cell [ref=f2e588]
+                            - cell [ref=f2e589]:
+                              - button "Delete" [ref=f2e590] [cursor=pointer]
+                          - row [ref=f2e592]:
+                            - cell "ksf_FA_Logging" [ref=f2e593]
+                            - cell [ref=f2e594]
+                            - cell [ref=f2e595]
+                            - cell "Unknown" [ref=f2e596]
+                            - cell "Unknown" [ref=f2e597]
+                            - cell [ref=f2e598]
+                            - cell [ref=f2e599]:
+                              - button "Delete" [ref=f2e600] [cursor=pointer]
+                          - row [ref=f2e602]:
+                            - cell "ksf_FA_Mail" [ref=f2e603]
+                            - cell [ref=f2e604]
+                            - cell [ref=f2e605]
+                            - cell "Unknown" [ref=f2e606]
+                            - cell "Unknown" [ref=f2e607]
+                            - cell [ref=f2e608]
+                            - cell [ref=f2e609]:
+                              - button "Delete" [ref=f2e610] [cursor=pointer]
+                          - row [ref=f2e612]:
+                            - cell "ksf_FA_ManageGL" [ref=f2e613]
+                            - cell [ref=f2e614]
+                            - cell [ref=f2e615]
+                            - cell "Unknown" [ref=f2e616]
+                            - cell "Unknown" [ref=f2e617]
+                            - cell [ref=f2e618]
+                            - cell [ref=f2e619]:
+                              - button "Delete" [ref=f2e620] [cursor=pointer]
+                          - row [ref=f2e622]:
+                            - cell "ksf_FA_ManufacturerConsolidation" [ref=f2e623]
+                            - cell [ref=f2e624]
+                            - cell [ref=f2e625]
+                            - cell "None" [ref=f2e626]
+                            - cell "Unknown" [ref=f2e627]
+                            - cell [ref=f2e628]:
+                              - button "Install third-party extension." [ref=f2e629] [cursor=pointer]
+                            - cell [ref=f2e631]
+                          - row [ref=f2e632]:
+                            - cell "ksf_FA_Marketing" [ref=f2e633]
+                            - cell [ref=f2e634]
+                            - cell [ref=f2e635]
+                            - cell "Unknown" [ref=f2e636]
+                            - cell "Unknown" [ref=f2e637]
+                            - cell [ref=f2e638]
+                            - cell [ref=f2e639]:
+                              - button "Delete" [ref=f2e640] [cursor=pointer]
+                          - row [ref=f2e642]:
+                            - cell "ksf_FA_MeetingBooking" [ref=f2e643]
+                            - cell [ref=f2e644]
+                            - cell [ref=f2e645]
+                            - cell "Unknown" [ref=f2e646]
+                            - cell "Unknown" [ref=f2e647]
+                            - cell [ref=f2e648]
+                            - cell [ref=f2e649]:
+                              - button "Delete" [ref=f2e650] [cursor=pointer]
+                          - row [ref=f2e652]:
+                            - cell "ksf_FA_Notes" [ref=f2e653]
+                            - cell [ref=f2e654]
+                            - cell [ref=f2e655]
+                            - cell "Unknown" [ref=f2e656]
+                            - cell "Unknown" [ref=f2e657]
+                            - cell [ref=f2e658]
+                            - cell [ref=f2e659]:
+                              - button "Delete" [ref=f2e660] [cursor=pointer]
+                          - row [ref=f2e662]:
+                            - cell "ksf_FA_Onboarding" [ref=f2e663]
+                            - cell [ref=f2e664]
+                            - cell [ref=f2e665]
+                            - cell "Unknown" [ref=f2e666]
+                            - cell "Unknown" [ref=f2e667]
+                            - cell [ref=f2e668]
+                            - cell [ref=f2e669]:
+                              - button "Delete" [ref=f2e670] [cursor=pointer]
+                          - row [ref=f2e672]:
+                            - cell "ksf_FA_OrgChart" [ref=f2e673]
+                            - cell [ref=f2e674]
+                            - cell [ref=f2e675]
+                            - cell "Unknown" [ref=f2e676]
+                            - cell "Unknown" [ref=f2e677]
+                            - cell [ref=f2e678]
+                            - cell [ref=f2e679]:
+                              - button "Delete" [ref=f2e680] [cursor=pointer]
+                          - row [ref=f2e682]:
+                            - cell "ksf_FA_Performance" [ref=f2e683]
+                            - cell [ref=f2e684]
+                            - cell [ref=f2e685]
+                            - cell "Unknown" [ref=f2e686]
+                            - cell "Unknown" [ref=f2e687]
+                            - cell [ref=f2e688]
+                            - cell [ref=f2e689]:
+                              - button "Delete" [ref=f2e690] [cursor=pointer]
+                          - row [ref=f2e692]:
+                            - cell "ksf_FA_ProjectManagement" [ref=f2e693]
+                            - cell [ref=f2e694]
+                            - cell [ref=f2e695]
+                            - cell "Unknown" [ref=f2e696]
+                            - cell "Unknown" [ref=f2e697]
+                            - cell [ref=f2e698]
+                            - cell [ref=f2e699]:
+                              - button "Delete" [ref=f2e700] [cursor=pointer]
+                          - row [ref=f2e702]:
+                            - cell "ksf_FA_PurchaseOrderTracking" [ref=f2e703]
+                            - cell [ref=f2e704]
+                            - cell [ref=f2e705]
+                            - cell "None" [ref=f2e706]
+                            - cell "Unknown" [ref=f2e707]
+                            - cell [ref=f2e708]:
+                              - button "Install third-party extension." [ref=f2e709] [cursor=pointer]
+                            - cell [ref=f2e711]
+                          - row [ref=f2e712]:
+                            - cell "ksf_FA_QuickBudget" [ref=f2e713]
+                            - cell [ref=f2e714]
+                            - cell [ref=f2e715]
+                            - cell "Unknown" [ref=f2e716]
+                            - cell "Unknown" [ref=f2e717]
+                            - cell [ref=f2e718]
+                            - cell [ref=f2e719]:
+                              - button "Delete" [ref=f2e720] [cursor=pointer]
+                          - row [ref=f2e722]:
+                            - cell "ksf_FA_RBAC" [ref=f2e723]
+                            - cell [ref=f2e724]
+                            - cell [ref=f2e725]
+                            - cell "Unknown" [ref=f2e726]
+                            - cell "Unknown" [ref=f2e727]
+                            - cell [ref=f2e728]
+                            - cell [ref=f2e729]:
+                              - button "Delete" [ref=f2e730] [cursor=pointer]
+                          - row [ref=f2e732]:
+                            - cell "ksf_FA_RelatedTo" [ref=f2e733]
+                            - cell [ref=f2e734]
+                            - cell [ref=f2e735]
+                            - cell "Unknown" [ref=f2e736]
+                            - cell "Unknown" [ref=f2e737]
+                            - cell [ref=f2e738]
+                            - cell [ref=f2e739]:
+                              - button "Delete" [ref=f2e740] [cursor=pointer]
+                          - row [ref=f2e742]:
+                            - cell "ksf_FA_Rep_SalesGroups" [ref=f2e743]
+                            - cell [ref=f2e744]
+                            - cell [ref=f2e745]
+                            - cell "None" [ref=f2e746]
+                            - cell "Unknown" [ref=f2e747]
+                            - cell [ref=f2e748]:
+                              - button "Install third-party extension." [ref=f2e749] [cursor=pointer]
+                            - cell [ref=f2e751]
+                          - row [ref=f2e752]:
+                            - cell "ksf_FA_Roster" [ref=f2e753]
+                            - cell [ref=f2e754]
+                            - cell [ref=f2e755]
+                            - cell "Unknown" [ref=f2e756]
+                            - cell "Unknown" [ref=f2e757]
+                            - cell [ref=f2e758]
+                            - cell [ref=f2e759]:
+                              - button "Delete" [ref=f2e760] [cursor=pointer]
+                          - row [ref=f2e762]:
+                            - cell "ksf_FA_SerialNumber" [ref=f2e763]
+                            - cell [ref=f2e764]
+                            - cell [ref=f2e765]
+                            - cell "Unknown" [ref=f2e766]
+                            - cell "Unknown" [ref=f2e767]
+                            - cell [ref=f2e768]
+                            - cell [ref=f2e769]:
+                              - button "Delete" [ref=f2e770] [cursor=pointer]
+                          - row [ref=f2e772]:
+                            - cell "ksf_FA_Shipping" [ref=f2e773]
+                            - cell [ref=f2e774]
+                            - cell [ref=f2e775]
+                            - cell "None" [ref=f2e776]
+                            - cell "Unknown" [ref=f2e777]
+                            - cell [ref=f2e778]:
+                              - button "Install third-party extension." [ref=f2e779] [cursor=pointer]
+                            - cell [ref=f2e781]
+                          - row [ref=f2e782]:
+                            - cell "ksf_FA_Square" [ref=f2e783]
+                            - cell [ref=f2e784]
+                            - cell [ref=f2e785]
+                            - cell "Unknown" [ref=f2e786]
+                            - cell "Unknown" [ref=f2e787]
+                            - cell [ref=f2e788]
+                            - cell [ref=f2e789]:
+                              - button "Delete" [ref=f2e790] [cursor=pointer]
+                          - row [ref=f2e792]:
+                            - cell "ksf_FA_StockReservations" [ref=f2e793]
+                            - cell [ref=f2e794]
+                            - cell [ref=f2e795]
+                            - cell "None" [ref=f2e796]
+                            - cell "Unknown" [ref=f2e797]
+                            - cell [ref=f2e798]:
+                              - button "Install third-party extension." [ref=f2e799] [cursor=pointer]
+                            - cell [ref=f2e801]
+                          - row [ref=f2e802]:
+                            - cell "ksf_FA_StockTurnover" [ref=f2e803]
+                            - cell [ref=f2e804]
+                            - cell [ref=f2e805]
+                            - cell "None" [ref=f2e806]
+                            - cell "Unknown" [ref=f2e807]
+                            - cell [ref=f2e808]:
+                              - button "Install third-party extension." [ref=f2e809] [cursor=pointer]
+                            - cell [ref=f2e811]
+                          - row [ref=f2e812]:
+                            - cell "ksf_FA_SuggestedPurchaseOrder" [ref=f2e813]
+                            - cell [ref=f2e814]
+                            - cell [ref=f2e815]
+                            - cell "None" [ref=f2e816]
+                            - cell "Unknown" [ref=f2e817]
+                            - cell [ref=f2e818]:
+                              - button "Install third-party extension." [ref=f2e819] [cursor=pointer]
+                            - cell [ref=f2e821]
+                          - row [ref=f2e822]:
+                            - cell "ksf_FA_SupportTickets" [ref=f2e823]
+                            - cell [ref=f2e824]
+                            - cell [ref=f2e825]
+                            - cell "Unknown" [ref=f2e826]
+                            - cell "Unknown" [ref=f2e827]
+                            - cell [ref=f2e828]
+                            - cell [ref=f2e829]:
+                              - button "Delete" [ref=f2e830] [cursor=pointer]
+                          - row [ref=f2e832]:
+                            - cell "ksf_FA_Training" [ref=f2e833]
+                            - cell [ref=f2e834]
+                            - cell [ref=f2e835]
+                            - cell "Unknown" [ref=f2e836]
+                            - cell "Unknown" [ref=f2e837]
+                            - cell [ref=f2e838]
+                            - cell [ref=f2e839]:
+                              - button "Delete" [ref=f2e840] [cursor=pointer]
+                          - row [ref=f2e842]:
+                            - cell "ksf_FA_Upc2Item" [ref=f2e843]
+                            - cell [ref=f2e844]
+                            - cell [ref=f2e845]
+                            - cell "Unknown" [ref=f2e846]
+                            - cell "Unknown" [ref=f2e847]
+                            - cell [ref=f2e848]
+                            - cell [ref=f2e849]:
+                              - button "Delete" [ref=f2e850] [cursor=pointer]
+                          - row [ref=f2e852]:
+                            - cell "ksf_FA_Users" [ref=f2e853]
+                            - cell [ref=f2e854]
+                            - cell [ref=f2e855]
+                            - cell "None" [ref=f2e856]
+                            - cell "Unknown" [ref=f2e857]
+                            - cell [ref=f2e858]:
+                              - button "Install third-party extension." [ref=f2e859] [cursor=pointer]
+                            - cell [ref=f2e861]
+                          - row [ref=f2e862]:
+                            - cell "ksf_FA_Wallet" [ref=f2e863]
+                            - cell [ref=f2e864]
+                            - cell [ref=f2e865]
+                            - cell "Unknown" [ref=f2e866]
+                            - cell "Unknown" [ref=f2e867]
+                            - cell [ref=f2e868]
+                            - cell [ref=f2e869]:
+                              - button "Delete" [ref=f2e870] [cursor=pointer]
+                          - row [ref=f2e872]:
+                            - cell "ksf_FA_Warehouse" [ref=f2e873]
+                            - cell [ref=f2e874]
+                            - cell [ref=f2e875]
+                            - cell "None" [ref=f2e876]
+                            - cell "Unknown" [ref=f2e877]
+                            - cell [ref=f2e878]:
+                              - button "Install third-party extension." [ref=f2e879] [cursor=pointer]
+                            - cell [ref=f2e881]
+                          - row [ref=f2e882]:
+                            - cell "ksf_FA_Woocommerce" [ref=f2e883]
+                            - cell [ref=f2e884]
+                            - cell [ref=f2e885]
+                            - cell "Unknown" [ref=f2e886]
+                            - cell "Unknown" [ref=f2e887]
+                            - cell [ref=f2e888]
+                            - cell [ref=f2e889]:
+                              - button "Delete" [ref=f2e890] [cursor=pointer]
+                          - row [ref=f2e892]:
+                            - cell "ksf_FA_Workflow" [ref=f2e893]
+                            - cell [ref=f2e894]
+                            - cell [ref=f2e895]
+                            - cell "Unknown" [ref=f2e896]
+                            - cell "Unknown" [ref=f2e897]
+                            - cell [ref=f2e898]
+                            - cell [ref=f2e899]:
+                              - button "Delete" [ref=f2e900] [cursor=pointer]
+                          - row [ref=f2e902]:
+                            - cell "ksf_FA_product_import" [ref=f2e903]
+                            - cell [ref=f2e904]
+                            - cell [ref=f2e905]
+                            - cell "Unknown" [ref=f2e906]
+                            - cell "Unknown" [ref=f2e907]
+                            - cell [ref=f2e908]
+                            - cell [ref=f2e909]:
+                              - button "Delete" [ref=f2e910] [cursor=pointer]
+                          - row [ref=f2e912]:
+                            - cell "ksf_bank_import" [ref=f2e913]
+                            - cell [ref=f2e914]
+                            - cell [ref=f2e915]
+                            - cell "Unknown" [ref=f2e916]
+                            - cell "Unknown" [ref=f2e917]
+                            - cell [ref=f2e918]
+                            - cell [ref=f2e919]:
+                              - button "Delete" [ref=f2e920] [cursor=pointer]
+                          - row [ref=f2e922]:
+                            - cell "ksf_fa_downloader" [ref=f2e923]
+                            - cell [ref=f2e924]
+                            - cell [ref=f2e925]
+                            - cell "Unknown" [ref=f2e926]
+                            - cell "Unknown" [ref=f2e927]
+                            - cell [ref=f2e928]
+                            - cell [ref=f2e929]:
+                              - button "Delete" [ref=f2e930] [cursor=pointer]
+                          - row [ref=f2e932]:
+                            - cell [ref=f2e933]
+                            - cell [ref=f2e934]
+                            - cell [ref=f2e935]
+                            - cell "None" [ref=f2e936]
+                            - cell "Unknown" [ref=f2e937]
+                            - cell [ref=f2e938]
+                            - cell [ref=f2e939]
+                          - row [ref=f2e940]:
+                            - cell "ksf_payment_destinations" [ref=f2e941]
+                            - cell [ref=f2e942]
+                            - cell [ref=f2e943]
+                            - cell "None" [ref=f2e944]
+                            - cell "Unknown" [ref=f2e945]
+                            - cell [ref=f2e946]:
+                              - button "Install third-party extension." [ref=f2e947] [cursor=pointer]
+                            - cell [ref=f2e949]
+                    - table [ref=f2e953]:
+                      - rowgroup [ref=f2e954]:
+                        - row [ref=f2e955]:
+                          - cell [ref=f2e956]:
+                            - link "Back" [ref=f2e957] [cursor=pointer]:
+                              - /url: javascript:goBack();
+          - table [ref=f2e958]:
+            - rowgroup [ref=f2e959]:
+              - row [ref=f2e960]:
+                - cell "12/10/2026 | 05:43 pm" [ref=f2e961]
+                - cell [ref=f2e962]
+  - table [ref=f2e963]:
+    - rowgroup [ref=f2e964]:
+      - row [ref=f2e965]:
+        - cell [ref=f2e966]:
+          - 'link "FrontAccounting 2.4.3 - Theme: default -" [ref=f2e967] [cursor=pointer]':
+            - /url: http://frontaccounting.com
+      - row [ref=f2e968]:
+        - cell [ref=f2e969]:
+          - link "FrontAccounting" [ref=f2e970] [cursor=pointer]:
+            - /url: http://frontaccounting.com
+```
+
+# Test source
+
+```ts
+  1  | import { test, expect } from '@playwright/test';
+  2  | 
+  3  | test('activate amortization module', async ({ page }) => {
+  4  |   // Login
+  5  |   await page.goto('http://192.168.1.88:8090/');
+  6  |   await page.fill('input[name="user_name_entry_field"]', 'admin');
+  7  |   await page.fill('input[name="password"]', 'admin');
+  8  |   await page.click('input[type="submit"]');
+  9  |   await page.waitForTimeout(3000);
+  10 | 
+  11 |   console.log('After login URL:', page.url());
+  12 | 
+  13 |   // Navigate to extensions page
+  14 |   await page.goto('http://192.168.1.88:8090/admin/inst_module.php');
+> 15 |   await page.waitForTimeout(5000);
+     |              ^ Error: page.waitForTimeout: Test timeout of 30000ms exceeded.
+  16 | 
+  17 |   console.log('URL:', page.url());
+  18 |   console.log('Title:', await page.title());
+  19 | 
+  20 |   const content = await page.content();
+  21 |   console.log('Contains ksf_FA_Amortization:', content.includes('ksf_FA_Amortization'));
+  22 | 
+  23 |   // List all checkboxes on the page
+  24 |   const checkboxes = await page.locator('input[type="checkbox"]').all();
+  25 |   console.log('Checkbox count:', checkboxes.length);
+  26 |   
+  27 |   for (let i = 0; i < checkboxes.length; i++) {
+  28 |     const cb = checkboxes[i];
+  29 |     const name = await cb.getAttribute('name');
+  30 |     const val = await cb.getAttribute('value');
+  31 |     const checked = await cb.isChecked();
+  32 |     console.log(`Input: name=${name}, type=checkbox, checked=${checked}`);
+  33 |   }
+  34 | 
+  35 |   // Find all input elements with names containing amortization
+  36 |   const allInputs = await page.locator('input').all();
+  37 |   console.log('Total inputs:', allInputs.length);
+  38 |   for (const inp of allInputs) {
+  39 |     const name = await inp.getAttribute('name');
+  40 |     if (name && name.includes('amortization')) {
+  41 |       console.log(`Amortization input: name=${name}, type=${await inp.getAttribute('type')}, checked=${await inp.isChecked()}`);
+  42 |     }
+  43 |   }
+  44 | 
+  45 |   await page.waitForTimeout(5000);
+  46 | });
+  47 | 
+```

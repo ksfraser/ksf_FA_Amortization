@@ -1,18 +1,19 @@
 import { test, expect } from '@playwright/test';
 
-test('simple login test', async ({ page }) => {
+test('login and navigate to amortization', async ({ page }) => {
+  // Login
   await page.goto('http://192.168.1.88:8090/');
-  console.log('URL:', page.url());
-  console.log('Title:', await page.title());
+  await page.waitForTimeout(2000);
   
-  // Check what inputs exist
+  // List all input elements
   const inputs = await page.locator('input').all();
-  console.log('Input count:', await inputs.count());
-  for (const input of inputs) {
-    const name = await input.getAttribute('name');
-    const type = await input.getAttribute('type');
-    console.log(`Input: name=${name}, type=${type}`);
+  console.log('Input count:', inputs.length);
+  for (const inp of inputs) {
+    const name = await inp.getAttribute('name');
+    const type = await inp.getAttribute('type');
+    const value = await inp.getAttribute('value');
+    console.log(`Input: name="${name}", type="${type}", value="${value}"`);
   }
   
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(5000);
 });
