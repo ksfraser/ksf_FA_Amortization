@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/ComposerDependencies.php';
-\ksfraser\FrontAccounting\Common\Utils\ComposerDependencies::ensure(__DIR__);
+\Ksfraser\FrontAccounting\Amortization\Utils\ComposerDependencies::ensure(__DIR__);
 
 $autoload_path = dirname(__FILE__) . '/vendor/autoload.php';
 if (file_exists($autoload_path)) {
@@ -60,8 +60,6 @@ class hooks_ksf_FA_Amortization extends hooks
      * @BABOK Related: FR-AM-001 (loan register schema)
      */
     function activate_extension($company, $check_only = true) {
-        $this->ensure_composer_dependencies();
-
         if (!$check_only) {
             $updates = array(
                 '0_ksf_amortization_loans.sql'        => array('ksf_amortization_loans'),
