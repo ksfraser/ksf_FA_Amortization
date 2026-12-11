@@ -103,7 +103,7 @@ class hooks_ksf_FA_Amortization extends hooks
         }
         $base = $path_to_root . '/modules/' . $this->module_name . '/index.php';
         $app->add_rapp_function(
-            3, _("Loans"), $base . '?view=loans', SA_AMORTIZATION_VIEW, MENU_GL
+            3, _("Loans"), $base . '?view=loans', 'SA_AMORTIZATION_VIEW', MENU_GL
         );
     }
 
