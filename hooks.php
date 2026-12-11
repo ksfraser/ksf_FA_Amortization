@@ -6,10 +6,6 @@ define('SS_ksf_FA_Amortization', 202 << 8);
 require_once __DIR__ . '/ComposerDependencies.php';
 \Ksfraser\FrontAccounting\Amortization\Utils\ComposerDependencies::ensure(__DIR__);
 
-$autoload_path = dirname(__FILE__) . '/vendor/autoload.php';
-if (file_exists($autoload_path)) {
-    require_once $autoload_path;
-}
 if (!defined('SA_AMORTIZATION_VIEW')) {
     define('SA_AMORTIZATION_VIEW', SS_ksf_FA_Amortization | 1);
     define('SA_AMORTIZATION_MANAGE', SS_ksf_FA_Amortization | 2);
