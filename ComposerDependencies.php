@@ -11,10 +11,10 @@ declare(strict_types=1);
  * Call at the VERY TOP of hooks.php:
  *
  *     require_once __DIR__ . '/ComposerDependencies.php';
- *     \Ksfraser\FrontAccounting\Amortization\Utils\ComposerDependencies::ensure(__DIR__);
+ *     \ksfraser\FrontAccounting\Amortization\Utils\ComposerDependencies::ensure(__DIR__);
  */
 
-namespace Ksfraser\FrontAccounting\Amortization\Utils;
+namespace ksfraser\FrontAccounting\Amortization\Utils;
 
 $ksfModuleComposerDepsNamespace = __NAMESPACE__;
 $ksfModuleComposerDepsClass = 'ComposerDependencies';
@@ -38,6 +38,7 @@ if (!defined($ksfModuleComposerDepsSentinel) && !$ksfModuleComposerDepsWasDeclar
                 return false;
             }
 
+            $cwd = getcwd();
             chdir($moduleDir);
             $output = [];
             $returnCode = 0;
@@ -45,6 +46,7 @@ if (!defined($ksfModuleComposerDepsSentinel) && !$ksfModuleComposerDepsWasDeclar
             if ($returnCode !== 0) {
                 error_log('KSF Module: composer install failed: ' . implode("\n", $output));
             }
+            chdir($cwd);
 
             return file_exists($autoloadPath);
         }

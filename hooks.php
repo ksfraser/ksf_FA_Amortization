@@ -4,7 +4,7 @@ declare(strict_types=1);
 define('SS_ksf_FA_Amortization', 202 << 8);
 
 require_once __DIR__ . '/ComposerDependencies.php';
-\Ksfraser\FrontAccounting\Amortization\Utils\ComposerDependencies::ensure(__DIR__);
+\ksfraser\FrontAccounting\Amortization\Utils\ComposerDependencies::ensure(__DIR__);
 
 if (!defined('SA_AMORTIZATION_VIEW')) {
     define('SA_AMORTIZATION_VIEW', SS_ksf_FA_Amortization | 1);
