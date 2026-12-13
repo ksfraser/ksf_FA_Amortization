@@ -53,10 +53,13 @@ class LoansTabController extends AbstractTabController
             'labelPlural' => 'Loans',
             'fields' => [
                 'id'                   => ['label' => 'Loan #',        'showInTable' => true,  'showInForm' => false],
+                'loan_name'            => ['label' => 'Loan Name',     'showInTable' => true,  'showInForm' => true,  'type' => 'text'],
+                'loan_nickname'        => ['label' => 'Loan Nickname', 'showInTable' => false, 'showInForm' => true,  'type' => 'text'],
                 'borrower_name'        => ['label' => 'Borrower Name', 'showInTable' => true,  'showInForm' => true,  'type' => 'text'],
-                'entity_type'          => ['label' => 'Entity Type',   'showInTable' => false, 'showInForm' => true,  'type' => 'select'],
+                'loan_name'            => ['label' => 'Loan Name',     'showInTable' => true,  'showInForm' => true,  'type' => 'text'],
+                'loan_nickname'        => ['label' => 'Loan Nickname', 'showInTable' => false, 'showInForm' => true,  'type' => 'text'],
+                'borrower_type'        => ['label' => 'Entity / Borrower Type', 'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'borrower_direction'   => ['label' => 'Direction',     'showInTable' => false, 'showInForm' => true,  'type' => 'radio'],
-                'borrower_type'        => ['label' => 'Borrower Type', 'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'person_code'          => ['label' => 'Person Code',   'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'loan_type'            => ['label' => 'Loan Type',     'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'interest_method'      => ['label' => 'Interest Method','showInTable' => false, 'showInForm' => true,  'type' => 'select'],
@@ -76,23 +79,17 @@ class LoansTabController extends AbstractTabController
                 'sub_account_cash'     => ['label' => 'GL Cash/Bank (Sub)', 'showInTable' => true,  'showInForm' => true, 'type' => 'select'],
             ],
             'fk_ddls' => [
-                'entity_type'          => [
+                'borrower_type' => [
                     'customer' => 'Customer',
                     'supplier' => 'Supplier',
                     'employee' => 'Employee',
                     'user'     => 'User',
                     'internal' => 'Internal',
+                    'other'    => 'Other',
                 ],
                 'borrower_direction' => [
                     'entity_to_us'  => 'Entity borrows from us',
                     'us_to_entity'  => 'We borrow from entity',
-                ],
-                'borrower_type' => [
-                    'customer' => 'Customer',
-                    'supplier' => 'Supplier',
-                    'employee' => 'Employee',
-                    'internal' => 'Internal',
-                    'other'    => 'Other',
                 ],
                 'person_code'          => [], // populated dynamically via AJAX by entity type
                 'loan_type'            => [
@@ -119,14 +116,38 @@ class LoansTabController extends AbstractTabController
                     'defaulted' => 'Defaulted',
                     'written_off' => 'Written Off',
                 ],
-                'main_gl_liability'    => [], // populated dynamically - GL accounts
-                'main_gl_interest'     => [], // populated dynamically - GL accounts
-                'main_gl_cash'         => [], // populated dynamically - GL accounts
+                'main_gl_liability'    => $this->glAccountOptions(),
+                'main_gl_interest'     => $this->glAccountOptions(),
+                'main_gl_cash'         => $this->glAccountOptions(),
                 'sub_account_liability'=> [], // populated dynamically - GL sub-accounts
                 'sub_account_interest' => [], // populated dynamically - GL sub-accounts
                 'sub_account_cash'     => [], // populated dynamically - GL sub-accounts
             ],
         ];
+    }
+
+    /**
+     * Populate GL account DDL options from FA's chart_master table.
+     *
+     * @return array<string,string> account_code => account_name
+     */
+    private function glAccountOptions(): array
+    {
+        global $db;
+        $options = [];
+        try {
+            $res = db_query(
+                "SELECT account_code, account_name FROM " . TB_PREF . "chart_master
+                 ORDER BY account_code",
+                'Could not fetch GL accounts'
+            );
+            while ($row = db_fetch_assoc($res)) {
+                $options[$row['account_code']] = $row['account_code'] . ' - ' . $row['account_name'];
+            }
+        } catch (\Exception $e) {
+            // Leave empty if GL table not available
+        }
+        return $options;
     }
 
     protected function listRows(int $page, int $perPage): array
@@ -139,9 +160,10 @@ class LoansTabController extends AbstractTabController
             $out[] = [
                 'id'                   => (int)$loan->id,
                 'borrower_name'        => $loan->borrowerName,
-                'entity_type'          => $loan->entityType ?? '',
-                'borrower_direction'   => $loan->borrowerDirection ?? '',
+                'loan_name'            => $loan->loanName ?? '',
+                'loan_nickname'        => $loan->loanNickname ?? '',
                 'borrower_type'        => $loan->borrowerType,
+                'borrower_direction'   => $loan->borrowerDirection ?? '',
                 'person_code'          => $loan->personCode,
                 'loan_type'            => $loan->loanType ?? '',
                 'interest_method'      => $loan->interestMethod ?? '',
@@ -177,9 +199,10 @@ class LoansTabController extends AbstractTabController
         return [
             'id'                   => (int)$loan->id,
             'borrower_name'        => $loan->borrowerName,
-            'entity_type'          => $loan->entityType ?? '',
-            'borrower_direction'   => $loan->borrowerDirection ?? '',
+            'loan_name'            => $loan->loanName ?? '',
+            'loan_nickname'        => $loan->loanNickname ?? '',
             'borrower_type'        => $loan->borrowerType,
+            'borrower_direction'   => $loan->borrowerDirection ?? '',
             'person_code'          => $loan->personCode,
             'loan_type'            => $loan->loanType ?? '',
             'interest_method'      => $loan->interestMethod ?? '',
@@ -207,7 +230,8 @@ class LoansTabController extends AbstractTabController
         $contracted = $contracted === '' ? null : (float)$contracted;
         return $this->manager->originateLoan([
             'borrowerName'         => $data['borrower_name'] ?? '',
-            'entityType'           => $data['entity_type'] ?? '',
+            'loanName'             => $data['loan_name'] ?? '',
+            'loanNickname'         => $data['loan_nickname'] ?? '',
             'borrowerType'         => $data['borrower_type'] ?? 'other',
             'borrowerDirection'    => $data['borrower_direction'] ?? '',
             'personCode'           => $data['person_code'] ?? '',
