@@ -59,7 +59,7 @@ class LoansTabController extends AbstractTabController
                 'loan_name'            => ['label' => 'Loan Name',     'showInTable' => true,  'showInForm' => true,  'type' => 'text'],
                 'loan_nickname'        => ['label' => 'Loan Nickname', 'showInTable' => false, 'showInForm' => true,  'type' => 'text'],
                 'borrower_type'        => ['label' => 'Entity / Borrower Type', 'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
-                'borrower_direction'   => ['label' => 'Direction',     'showInTable' => false, 'showInForm' => true,  'type' => 'radio'],
+                'borrower_direction'   => ['label' => 'Direction',     'showInTable' => false, 'showInForm' => true,  'type' => 'select'],
                 'person_code'          => ['label' => 'Person Code',   'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'loan_type'            => ['label' => 'Loan Type',     'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'interest_method'      => ['label' => 'Interest Method','showInTable' => false, 'showInForm' => true,  'type' => 'select'],
@@ -119,9 +119,9 @@ class LoansTabController extends AbstractTabController
                 'main_gl_liability'    => $this->glAccountOptions(),
                 'main_gl_interest'     => $this->glAccountOptions(),
                 'main_gl_cash'         => $this->glAccountOptions(),
-                'sub_account_liability'=> [], // populated dynamically - GL sub-accounts
-                'sub_account_interest' => [], // populated dynamically - GL sub-accounts
-                'sub_account_cash'     => [], // populated dynamically - GL sub-accounts
+                'sub_account_liability'=> $this->glAccountOptions(), // populated dynamically - GL sub-accounts
+                'sub_account_interest' => $this->glAccountOptions(), // populated dynamically - GL sub-accounts
+                'sub_account_cash'     => $this->glAccountOptions(), // populated dynamically - GL sub-accounts
             ],
         ];
     }
