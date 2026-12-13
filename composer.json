@@ -34,24 +34,6 @@
         },
         "process-timeout": 0
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../ksf_Amortization"
-        },
-        {
-            "type": "path",
-            "url": "../ksf_html"
-        },
-        {
-            "type": "path",
-            "url": "../ksf_FA_Common"
-        },
-        {
-            "type": "path",
-            "url": "../ksf_FA_ManageGL"
-        }
-    ],
     "extra": {
         "ksf": {
             "module-type": "fa-module"
