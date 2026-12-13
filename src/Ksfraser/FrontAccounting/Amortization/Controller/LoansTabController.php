@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Ksfraser\FrontAccounting\Amortization\Controller;
 
-use Ksfraser\FrontAccounting\Common\App\AbstractTabController;
+use ksfraser\FrontAccounting\Common\App\AbstractTabController;
 use Ksfraser\FrontAccounting\Amortization\Service\AmortizationManager;
 use Ksfraser\Amortization\Dto\LoanDto;
 use Ksfraser\Amortization\Dto\ScheduleEntryDto;
