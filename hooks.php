@@ -383,6 +383,55 @@ class hooks_ksf_FA_Amortization extends hooks
      * @param string $accountType
      * @return array|null
      */
+    /**
+     * PERSON_CODE_LIST responder — list active person codes by entity type.
+     *
+     * Payload in:  ['entity_type' => string]
+     * Payload out: ['result' => [person_code => label, ...], 'success' => bool]
+     *
+     * @param array &$data Modified by reference
+     * @param array|null $opts
+     * @return void
+     */
+    public function PERSON_CODE_LIST(&$data, $opts = null) {
+        $autoload = __DIR__ . '/vendor/autoload.php';
+        if (!file_exists($autoload)) {
+            $data['error'] = 'Composer autoloader not found';
+            $data['success'] = false;
+            return;
+        }
+        require_once $autoload;
+
+        $entityType = $data['entity_type'] ?? '';
+
+        global $db;
+        try {
+            $sql = "SELECT person_code, first_name, last_name FROM " . TB_PREF . "ksf_amortization_persons
+                WHERE is_active = 1
+                ORDER BY person_code ASC";
+            $res = db_query($sql, 'Could not fetch person codes');
+            $result = array();
+            while ($row = db_fetch_assoc($res)) {
+                $label = trim($row['first_name'] . ' ' . $row['last_name']);
+                if ($label === '') {
+                    $label = _('Person') . ' ' . (int) $row['person_code'];
+                }
+                $result[(int) $row['person_code']] = $label;
+            }
+            $data['result'] = $result;
+            $data['success'] = true;
+        } catch (\Exception $e) {
+            $data['error'] = $e->getMessage();
+            $data['success'] = false;
+        }
+    }
+
+    /**
+     * Find a suffix map row by account type.
+     *
+     * @param string $accountType
+     * @return array|null
+     */
     private function findSuffixMapRow(string $accountType) {
         global $db;
         $sql = "SELECT id FROM " . TB_PREF . "ksf_amortization_gl_suffix_map

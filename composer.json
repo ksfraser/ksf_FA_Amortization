@@ -3,12 +3,12 @@
     "description": "FrontAccounting module for the amortization loan register — FA adapter over ksfraser/ksf-amortization",
     "type": "library",
     "license": "proprietary",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "require": {
         "php": ">=7.3",
         "ksfraser/ksf-amortization": "^1.0",
         "ksfraser/ksf-fa-common": "^1.0",
-        "ksfraser/html": "^1.0",
+        "ksfraser/html": "^2.0",
         "ksfraser/exceptions": "^1.3"
     },
     "require-dev": {
