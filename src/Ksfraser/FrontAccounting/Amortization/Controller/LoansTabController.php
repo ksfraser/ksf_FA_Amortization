@@ -232,6 +232,7 @@ class LoansTabController extends AbstractTabController
             'borrowerName'         => $data['borrower_name'] ?? '',
             'loanName'             => $data['loan_name'] ?? '',
             'loanNickname'         => $data['loan_nickname'] ?? '',
+            'entityType'           => $data['borrower_type'] ?? 'other',
             'borrowerType'         => $data['borrower_type'] ?? 'other',
             'borrowerDirection'    => $data['borrower_direction'] ?? '',
             'personCode'           => $data['person_code'] ?? '',
@@ -247,6 +248,70 @@ class LoansTabController extends AbstractTabController
             'mainGlInterest'       => $data['main_gl_interest'] ?? null,
             'mainGlCash'           => $data['main_gl_cash'] ?? null,
         ]);
+    }
+
+    /**
+     * Render the entry form with AJAX wiring for person_code DDL population.
+     *
+     * When borrower_type changes, fetches person codes via the
+     * PERSON_CODE_LIST hook responder and repopulates the person_code select.
+     *
+     * @return string
+     */
+    protected function renderEntryForm(): string
+    {
+        $html = parent::renderEntryForm();
+
+        $html .= <<<HTML
+<script>
+(function() {
+    var entityTypeSel = document.getElementById('borrower_type');
+    var personCodeSel = document.getElementById('person_code');
+
+    if (!entityTypeSel || !personCodeSel) {
+        return;
+    }
+
+    function fetchPersonCodes() {
+        var et = entityTypeSel.value;
+        if (!et) {
+            personCodeSel.innerHTML = '<option value="">' + escapeHtml('Select a person...') + '</option>';
+            return;
+        }
+        var url = 'index.php?action=person_codes&entity_type=' + encodeURIComponent(et);
+        fetch(url)
+            .then(function(r) { return r.json(); })
+            .then(function(opts) {
+                personCodeSel.innerHTML = '<option value="">' + escapeHtml('Select a person...') + '</option>';
+                Object.keys(opts).forEach(function(code) {
+                    var opt = document.createElement('option');
+                    opt.value = code;
+                    opt.textContent = opts[code];
+                    personCodeSel.appendChild(opt);
+                });
+            })
+            .catch(function() {
+                personCodeSel.innerHTML = '<option value="">' + escapeHtml('Error loading persons') + '</option>';
+            });
+    }
+
+    function escapeHtml(text) {
+        var div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    entityTypeSel.addEventListener('change', fetchPersonCodes);
+
+    // Populate on load if a value is already set (edit mode)
+    if (entityTypeSel.value) {
+        fetchPersonCodes();
+    }
+})();
+</script>
+HTML;
+
+        return $html;
     }
 
     protected function updateRecord(string $pk, array $data): void

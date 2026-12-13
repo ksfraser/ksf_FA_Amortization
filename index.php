@@ -52,5 +52,15 @@ include_once($path_to_root . "/includes/session.inc");
 add_access_extensions();
 include_once($path_to_root . "/includes/ui.inc");
 
+// AJAX endpoint: PERSON_CODE_LIST responder via hook_invoke.
+// Returns JSON array of person_code => label for dynamic DDL population.
+if (!empty($_GET['action']) && $_GET['action'] === 'person_codes') {
+    $data = ['entity_type' => $_GET['entity_type'] ?? ''];
+    hook_invoke('ksf_FA_Amortization', 'PERSON_CODE_LIST', $data);
+    header('Content-Type: application/json');
+    echo json_encode($data['result'] ?? [], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 // Phase B.
 $frontController->run();
