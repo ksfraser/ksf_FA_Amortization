@@ -57,10 +57,9 @@ class LoansTabController extends AbstractTabController
                 'loan_name'            => ['label' => 'Loan Name',     'showInTable' => true,  'showInForm' => true,  'type' => 'text'],
                 'loan_nickname'        => ['label' => 'Loan Nickname', 'showInTable' => false, 'showInForm' => true,  'type' => 'text'],
                 'borrower_name'        => ['label' => 'Borrower Name', 'showInTable' => true,  'showInForm' => true,  'type' => 'text'],
-                'entity_type'          => ['label' => 'Entity Type',   'showInTable' => false, 'showInForm' => true,  'type' => 'select'],
+                'entity_type'          => ['label' => 'Entity Type',   'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'borrower_direction'   => ['label' => 'Direction',     'showInTable' => false, 'showInForm' => true,  'type' => 'select'],
-                'borrower_type'        => ['label' => 'Borrower Type', 'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
-                'person_code'          => ['label' => 'Person Code',   'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
+                'borrower'             => ['label' => 'Borrower',      'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'loan_type'            => ['label' => 'Loan Type',     'showInTable' => true,  'showInForm' => true,  'type' => 'select'],
                 'interest_method'      => ['label' => 'Interest Method','showInTable' => false, 'showInForm' => true,  'type' => 'select'],
                 'start_date'           => ['label' => 'Start Date',   'showInTable' => true,  'showInForm' => true,  'type' => 'date'],
@@ -80,9 +79,9 @@ class LoansTabController extends AbstractTabController
             ],
             'fk_ddls' => [
                 'entity_type'          => [
-                    'customer' => 'Customer',
-                    'supplier' => 'Supplier',
-                    'employee' => 'Employee',
+                    'customer' => _('Customer'),
+                    'supplier' => _('Supplier'),
+                    'employee' => _('Employee'),
                     'user'     => _('User'),
                     'internal' => _('Internal'),
                 ],
@@ -90,14 +89,7 @@ class LoansTabController extends AbstractTabController
                     'entity_to_us'  => _('Entity borrows from us'),
                     'us_to_entity'  => _('We borrow from entity'),
                 ],
-                'borrower_type' => [
-                    'customer' => _('Customer'),
-                    'supplier' => _('Supplier'),
-                    'employee' => _('Employee'),
-                    'internal' => _('Internal'),
-                    'other'    => _('Other'),
-                ],
-                'person_code'          => [], // populated dynamically via AJAX by entity type
+                'borrower'           => [], // populated dynamically via AJAX by entity_type
                 'loan_type'            => [
                     'auto'   => _('Auto'),
                     'mortgage' => _('Mortgage'),
@@ -170,8 +162,7 @@ class LoansTabController extends AbstractTabController
                 'borrower_name'        => $loan->borrowerName,
                 'entity_type'          => $loan->entityType ?? '',
                 'borrower_direction'   => $loan->borrowerDirection ?? '',
-                'borrower_type'        => $loan->borrowerType,
-                'person_code'          => $loan->personCode,
+                'borrower'             => $loan->personCode ?? '', // person_code stored as borrower
                 'loan_type'            => $loan->loanType ?? '',
                 'interest_method'      => $loan->interestMethod ?? '',
                 'start_date'           => $loan->startDate,
@@ -211,8 +202,7 @@ class LoansTabController extends AbstractTabController
             'borrower_name'        => $loan->borrowerName,
             'entity_type'          => $loan->entityType ?? '',
             'borrower_direction'   => $loan->borrowerDirection ?? '',
-            'borrower_type'        => $loan->borrowerType,
-            'person_code'          => $loan->personCode,
+            'borrower'             => $loan->personCode ?? '',
             'loan_type'            => $loan->loanType ?? '',
             'interest_method'      => $loan->interestMethod ?? '',
             'start_date'           => $loan->startDate,
@@ -239,7 +229,14 @@ class LoansTabController extends AbstractTabController
         $contracted = $contracted === '' ? null : (float)$contracted;
         return $this->manager->originateLoan([
             'borrowerName'     => $data['borrower_name'] ?? '',
+            'loanName'         => $data['loan_name'] ?? '',
+            'loanNickname'     => $data['loan_nickname'] ?? '',
+            'entityType'       => $data['entity_type'] ?? '',
             'borrowerType'     => $data['borrower_type'] ?? 'other',
+            'borrowerDirection'=> $data['borrower_direction'] ?? '',
+            'personCode'       => $data['borrower'] ?? '', // person_code = selected borrower contact
+            'loanType'         => $data['loan_type'] ?? 'other',
+            'interestMethod'   => $data['interest_method'] ?? 'simple',
             'startDate'        => $data['start_date'] ?? '',
             'interestRate'     => (float)($data['interest_rate'] ?? 0.0),
             'principal'        => (float)($data['principal'] ?? 0.0),
@@ -337,10 +334,10 @@ class LoansTabController extends AbstractTabController
     }
 
     /**
-     * Render the entry form with AJAX wiring for person_code DDL population.
+     * Render the entry form with AJAX wiring for borrower DDL population.
      *
-     * When borrower_type changes, fetches person codes via the
-     * PERSON_CODE_LIST hook responder and repopulates the person_code select.
+     * When entity_type changes, fetches borrowers (contacts/employees/users)
+     * via the PERSON_CODE_LIST hook responder and repopulates the borrower select.
      *
      * @return string
      */
@@ -351,33 +348,33 @@ class LoansTabController extends AbstractTabController
         $html .= <<<HTML
 <script>
 (function() {
-    var borrowerTypeSel = document.getElementById('borrower_type');
-    var personCodeSel = document.getElementById('person_code');
+    var entityTypeSel = document.getElementById('entity_type');
+    var borrowerSel = document.getElementById('borrower');
 
-    if (!borrowerTypeSel || !personCodeSel) {
+    if (!entityTypeSel || !borrowerSel) {
         return;
     }
 
-    function fetchPersonCodes() {
-        var et = borrowerTypeSel.value;
+    function fetchBorrowers() {
+        var et = entityTypeSel.value;
         if (!et) {
-            personCodeSel.innerHTML = '<option value="">' + escapeHtml('Select a person...') + '</option>';
+            borrowerSel.innerHTML = '<option value="">' + escapeHtml('Select a borrower...') + '</option>';
             return;
         }
         var url = 'index.php?action=person_codes&entity_type=' + encodeURIComponent(et);
         fetch(url)
             .then(function(r) { return r.json(); })
             .then(function(opts) {
-                personCodeSel.innerHTML = '<option value="">' + escapeHtml('Select a person...') + '</option>';
+                borrowerSel.innerHTML = '<option value="">' + escapeHtml('Select a borrower...') + '</option>';
                 Object.keys(opts).forEach(function(code) {
                     var opt = document.createElement('option');
                     opt.value = code;
                     opt.textContent = opts[code];
-                    personCodeSel.appendChild(opt);
+                    borrowerSel.appendChild(opt);
                 });
             })
             .catch(function() {
-                personCodeSel.innerHTML = '<option value="">' + escapeHtml('Error loading persons') + '</option>';
+                borrowerSel.innerHTML = '<option value="">' + escapeHtml('Error loading borrowers') + '</option>';
             });
     }
 
@@ -387,11 +384,11 @@ class LoansTabController extends AbstractTabController
         return div.innerHTML;
     }
 
-    borrowerTypeSel.addEventListener('change', fetchPersonCodes);
+    entityTypeSel.addEventListener('change', fetchBorrowers);
 
     // Populate on load if a value is already set (edit mode)
-    if (borrowerTypeSel.value) {
-        fetchPersonCodes();
+    if (entityTypeSel.value) {
+        fetchBorrowers();
     }
 })();
 </script>
