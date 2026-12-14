@@ -412,10 +412,48 @@ class LoansTabController extends AbstractTabController
     if (entityTypeSel.value) {
         fetchBorrowers();
     }
+
+    // BNPL co-calculation: grace_period <-> interest_start_date
+    var deferralSel = document.getElementById('deferral_period');
+    var interestStartSel = document.getElementById('interest_start_date');
+    var gracePeriodSel = document.getElementById('grace_period');
+    var startDateSel = document.getElementById('start_date');
+
+    if (interestStartSel && gracePeriodSel && startDateSel) {
+        function daysBetween(date1, date2) {
+            var d1 = new Date(date1);
+            var d2 = new Date(date2);
+            var diff = Math.abs(d2.getTime() - d1.getTime());
+            return Math.ceil(diff / (1000 * 60 * 60 * 24));
+        }
+
+        function addDays(dateStr, days) {
+            var d = new Date(dateStr);
+            d.setDate(d.getDate() + days);
+            var month = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            var year = d.getFullYear();
+            return year + '-' + month + '-' + day;
+        }
+
+        interestStartSel.addEventListener('change', function() {
+            if (startDateSel.value) {
+                var days = daysBetween(startDateSel.value, interestStartSel.value);
+                gracePeriodSel.value = days;
+            }
+        });
+
+        gracePeriodSel.addEventListener('change', function() {
+            if (startDateSel.value && gracePeriodSel.value) {
+                interestStartSel.value = addDays(startDateSel.value, parseInt(gracePeriodSel.value));
+            }
+        });
+    }
 })();
 </script>
 HTML;
 
         return $html;
     }
+
 }

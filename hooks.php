@@ -397,10 +397,10 @@ class hooks_ksf_FA_Amortization extends hooks
      * PERSON_CODE_LIST responder — list active persons/contacts by entity type.
      *
      * Module dependency chain:
-     *   customer  → ksf_FA_CRM if active, else Native Responder
-     *   employee  → ksf_FA_HRM if active, else Native Responder
-     *   user      → ksf_FA_User if active, else Native Responder
-     *   internal  → local persons table
+     *   customer  → ksf_FA_CRM (if active) → Native Responder
+     *   employee  → ksf_FA_HRM (if active) → Native Responder
+     *   user      → ksf_FA_User (if active) → Native Responder
+     *   internal  → Native Responder for users
      *
      * Payload in:  ['entity_type' => string]
      * Payload out: ['result' => [person_code => label, ...], 'success' => bool]
@@ -439,9 +439,6 @@ class hooks_ksf_FA_Amortization extends hooks
                     hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
                     if (isset($hookData['result']) && is_array($hookData['result'])) {
                         $result = $hookData['result'];
-                    } else {
-                        // Fallback: query amortization_persons table
-                        $result = $this->queryLocalPersons($db);
                     }
                 }
                 break;
@@ -460,8 +457,6 @@ class hooks_ksf_FA_Amortization extends hooks
                     hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
                     if (isset($hookData['result']) && is_array($hookData['result'])) {
                         $result = $hookData['result'];
-                    } else {
-                        $result = $this->queryLocalPersons($db);
                     }
                 }
                 break;
@@ -480,14 +475,17 @@ class hooks_ksf_FA_Amortization extends hooks
                     hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
                     if (isset($hookData['result']) && is_array($hookData['result'])) {
                         $result = $hookData['result'];
-                    } else {
-                        $result = $this->queryLocalPersons($db);
                     }
                 }
                 break;
 
             case 'internal':
-                $result = $this->queryLocalPersons($db);
+                // Internal users — Native Responder for users
+                $hookData = ['type' => 'user'];
+                hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
+                if (isset($hookData['result']) && is_array($hookData['result'])) {
+                    $result = $hookData['result'];
+                }
                 break;
 
             default:
@@ -496,33 +494,6 @@ class hooks_ksf_FA_Amortization extends hooks
 
         $data['result'] = $result;
         $data['success'] = true;
-    }
-
-    /**
-     * Query local persons table as fallback.
-     *
-     * @param resource $db
-     * @return array
-     */
-    private function queryLocalPersons($db): array
-    {
-        $result = [];
-        try {
-            $sql = "SELECT person_code, first_name, last_name FROM " . TB_PREF . "ksf_amortization_persons
-                WHERE is_active = 1
-                ORDER BY person_code ASC";
-            $res = db_query($sql, 'Could not fetch person codes');
-            while ($row = db_fetch_assoc($res)) {
-                $label = trim($row['first_name'] . ' ' . $row['last_name']);
-                if ($label === '') {
-                    $label = _('Person') . ' ' . (int) $row['person_code'];
-                }
-                $result[(int) $row['person_code']] = $label;
-            }
-        } catch (\Exception $e) {
-            // Table may not exist yet
-        }
-        return $result;
     }
 
     /**
