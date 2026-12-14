@@ -229,24 +229,14 @@ class LoansTabController extends AbstractTabController
         $contracted = $data['contracted_payment'] ?? '';
         $contracted = $contracted === '' ? null : (float)$contracted;
         return $this->manager->originateLoan([
-            'borrowerName'         => $data['borrower_name'] ?? '',
-            'loanName'             => $data['loan_name'] ?? '',
-            'loanNickname'         => $data['loan_nickname'] ?? '',
-            'entityType'           => $data['borrower_type'] ?? 'other',
-            'borrowerType'         => $data['borrower_type'] ?? 'other',
-            'borrowerDirection'    => $data['borrower_direction'] ?? '',
-            'personCode'           => $data['person_code'] ?? '',
-            'loanType'             => $data['loan_type'] ?? 'other',
-            'interestMethod'       => $data['interest_method'] ?? 'simple',
-            'startDate'            => $data['start_date'] ?? '',
-            'interestRate'         => (float)($data['interest_rate'] ?? 0.0),
-            'principal'            => (float)($data['principal'] ?? 0.0),
-            'termYears'            => (int)($data['term_years'] ?? 0),
-            'paymentsPerYear'      => (int)($data['payments_per_year'] ?? 12),
-            'contractedPayment'    => $contracted,
-            'mainGlLiability'      => $data['main_gl_liability'] ?? null,
-            'mainGlInterest'       => $data['main_gl_interest'] ?? null,
-            'mainGlCash'           => $data['main_gl_cash'] ?? null,
+            'borrowerName'     => $data['borrower_name'] ?? '',
+            'borrowerType'     => $data['borrower_type'] ?? 'other',
+            'startDate'        => $data['start_date'] ?? '',
+            'interestRate'     => (float)($data['interest_rate'] ?? 0.0),
+            'principal'        => (float)($data['principal'] ?? 0.0),
+            'termYears'        => (int)($data['term_years'] ?? 0),
+            'paymentsPerYear'  => (int)($data['payments_per_year'] ?? 12),
+            'contractedPayment'=> $contracted,
         ]);
     }
 
