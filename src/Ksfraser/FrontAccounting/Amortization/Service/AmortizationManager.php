@@ -72,14 +72,19 @@ class AmortizationManager
         $accountType = $input['registeredAccountType'] ?? 'other';
 
         // Calculate sub-account codes for each GL role via hooks (delegated to
-        // ksf_FA_ManageGL).
+        // ksf_FA_ManageGL). Non-fatal if ManageGL is inactive.
         $subAccounts = [];
         foreach (['liability' => 'mainGlLiability', 'interest' => 'mainGlInterest', 'cash' => 'mainGlCash'] as $role => $inputKey) {
             $mainGl = $input[$inputKey] ?? null;
             if ($mainGl !== null && $mainGl !== '') {
-                $subAccount = $this->calculateSubAccount($mainGl, $input['personCode'] ?? '', $accountType);
-                $input['subAccount' . ucfirst($role)] = $subAccount->fullCode;
-                $subAccounts[$role] = $subAccount;
+                try {
+                    $subAccount = $this->calculateSubAccount($mainGl, $input['personCode'] ?? '', $accountType);
+                    $input['subAccount' . ucfirst($role)] = $subAccount->fullCode;
+                    $subAccounts[$role] = $subAccount;
+                } catch (\Exception $e) {
+                    // ManageGL not active or sub-account calculation failed;
+                    // leave sub_account fields blank.
+                }
             }
         }
 
