@@ -15,8 +15,6 @@ if (!defined('SA_AMORTIZATION_VIEW')) {
 /**
  * ksf_FA_Amortization Module Hooks for FrontAccounting
  *
- * FA adapter over ksfraser/ksf-amortization standalone business logic.
- *
  * @package ksf_FA_Amortization
  * @since   1.0.0
  *
@@ -383,16 +381,14 @@ class hooks_ksf_FA_Amortization extends hooks
      * @param string $accountType
      * @return array|null
      */
-    /**
-     * PERSON_CODE_LIST responder — list active person codes by entity type.
-     *
-     * Payload in:  ['entity_type' => string]
-     * Payload out: ['result' => [person_code => label, ...], 'success' => bool]
-     *
-     * @param array &$data Modified by reference
-     * @param array|null $opts
-     * @return void
-     */
+    private function findSuffixMapRow(string $accountType) {
+        global $db;
+        $sql = "SELECT id FROM " . TB_PREF . "ksf_amortization_gl_suffix_map
+            WHERE account_type = " . db_escape($accountType) . " LIMIT 1";
+        $res = db_query($sql, 'Could not fetch suffix map row');
+        return $res ? db_fetch_assoc($res) : null;
+    }
+
     /**
      * PERSON_CODE_LIST responder — list active persons/contacts by entity type.
      *
@@ -429,16 +425,18 @@ class hooks_ksf_FA_Amortization extends hooks
                 // ksf_FA_CRM has priority for customer contacts
                 if (isset($Hooks['ksf_FA_CRM'])) {
                     $hookData = ['type' => 'customer'];
-                    hook_invoke('ksf_FA_CRM', 'CONTACT_LIST', $hookData);
+                    $Hooks['ksf_FA_CRM']->CONTACT_LIST($hookData);
                     if (isset($hookData['result']) && is_array($hookData['result'])) {
                         $result = $hookData['result'];
                     }
                 } else {
                     // Native Responder for customer contacts
                     $hookData = ['type' => 'customer'];
-                    hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
-                    if (isset($hookData['result']) && is_array($hookData['result'])) {
-                        $result = $hookData['result'];
+                    if (isset($Hooks['ksf_FA_NativeResponder'])) {
+                        $Hooks['ksf_FA_NativeResponder']->CONTACT_LIST($hookData);
+                        if (isset($hookData['result']) && is_array($hookData['result'])) {
+                            $result = $hookData['result'];
+                        }
                     }
                 }
                 break;
@@ -447,16 +445,18 @@ class hooks_ksf_FA_Amortization extends hooks
                 // ksf_FA_HRM has priority for employee contacts
                 if (isset($Hooks['ksf_FA_HRM'])) {
                     $hookData = ['type' => 'employee'];
-                    hook_invoke('ksf_FA_HRM', 'CONTACT_LIST', $hookData);
+                    $Hooks['ksf_FA_HRM']->CONTACT_LIST($hookData);
                     if (isset($hookData['result']) && is_array($hookData['result'])) {
                         $result = $hookData['result'];
                     }
                 } else {
                     // Native Responder for employee contacts
                     $hookData = ['type' => 'employee'];
-                    hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
-                    if (isset($hookData['result']) && is_array($hookData['result'])) {
-                        $result = $hookData['result'];
+                    if (isset($Hooks['ksf_FA_NativeResponder'])) {
+                        $Hooks['ksf_FA_NativeResponder']->CONTACT_LIST($hookData);
+                        if (isset($hookData['result']) && is_array($hookData['result'])) {
+                            $result = $hookData['result'];
+                        }
                     }
                 }
                 break;
@@ -465,16 +465,18 @@ class hooks_ksf_FA_Amortization extends hooks
                 // ksf_FA_User has priority for user contacts
                 if (isset($Hooks['ksf_FA_User'])) {
                     $hookData = ['type' => 'user'];
-                    hook_invoke('ksf_FA_User', 'CONTACT_LIST', $hookData);
+                    $Hooks['ksf_FA_User']->CONTACT_LIST($hookData);
                     if (isset($hookData['result']) && is_array($hookData['result'])) {
                         $result = $hookData['result'];
                     }
                 } else {
                     // Native Responder for user contacts
                     $hookData = ['type' => 'user'];
-                    hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
-                    if (isset($hookData['result']) && is_array($hookData['result'])) {
-                        $result = $hookData['result'];
+                    if (isset($Hooks['ksf_FA_NativeResponder'])) {
+                        $Hooks['ksf_FA_NativeResponder']->CONTACT_LIST($hookData);
+                        if (isset($hookData['result']) && is_array($hookData['result'])) {
+                            $result = $hookData['result'];
+                        }
                     }
                 }
                 break;
@@ -482,9 +484,11 @@ class hooks_ksf_FA_Amortization extends hooks
             case 'internal':
                 // Internal users — Native Responder for users
                 $hookData = ['type' => 'user'];
-                hook_invoke_all('ksf_FA_NativeResponder', 'CONTACT_LIST', $hookData);
-                if (isset($hookData['result']) && is_array($hookData['result'])) {
-                    $result = $hookData['result'];
+                if (isset($Hooks['ksf_FA_NativeResponder'])) {
+                    $Hooks['ksf_FA_NativeResponder']->CONTACT_LIST($hookData);
+                    if (isset($hookData['result']) && is_array($hookData['result'])) {
+                        $result = $hookData['result'];
+                    }
                 }
                 break;
 
@@ -494,19 +498,5 @@ class hooks_ksf_FA_Amortization extends hooks
 
         $data['result'] = $result;
         $data['success'] = true;
-    }
-
-    /**
-     * Find a suffix map row by account type.
-     *
-     * @param string $accountType
-     * @return array|null
-     */
-    private function findSuffixMapRow(string $accountType) {
-        global $db;
-        $sql = "SELECT id FROM " . TB_PREF . "ksf_amortization_gl_suffix_map
-            WHERE account_type = " . db_escape($accountType) . " LIMIT 1";
-        $res = db_query($sql, 'Could not fetch suffix map row');
-        return $res ? db_fetch_assoc($res) : null;
     }
 }
