@@ -24,3 +24,8 @@ The module declares `SS_ksf_FA_Amortization = 202 << 8` with security areas:
 
 All page scripts set `$page_security` before `session.inc` and call
 `add_access_extensions()`.
+
+## Relationships
+
+**Use Cases:** `ksf_FA_Amortization/ProjectDcs/UC-FAM-001-amortization-module.md`
+**Tests:** 

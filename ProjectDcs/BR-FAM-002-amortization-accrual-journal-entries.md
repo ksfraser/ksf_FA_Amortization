@@ -30,6 +30,10 @@ I'll be adding this to my personal TODO programming list, but it will be a mediu
 
 ## Relationships
 
+**Tests:** 
+
+**Use Cases:** `ksf_FA_Amortization/ProjectDcs/UC-FAM-002-amortization-accrual-journal-entries.md`
+
 **Parent:** _none (root requirement)_
 
 **Children:** _none_
