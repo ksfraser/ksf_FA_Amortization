@@ -75,7 +75,7 @@ class LoansTabControllerTest extends TestCase
         $fields = $metadata['fields'];
         $this->assertArrayHasKey('id', $fields);
         $this->assertArrayHasKey('borrower_name', $fields);
-        $this->assertArrayHasKey('borrower_type', $fields);
+        $this->assertArrayHasKey('entity_type', $fields);
         $this->assertArrayHasKey('start_date', $fields);
         $this->assertArrayHasKey('principal', $fields);
         $this->assertArrayHasKey('status', $fields);
